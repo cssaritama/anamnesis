@@ -628,73 +628,70 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
   <!-- TAB 0: OVERVIEW / STORY LANDING -->
   <section id="tab-overview" class="panel active">
     <div class="hero">
-      <div class="eyebrow">207,919 real adults · 125,996 two-wave trajectories · Harvard · Baylor · Gallup · COS</div>
-      <h1>What breaks a person shows up in <em>their life</em> a year before it shows up on a test.</h1>
+      <div class="eyebrow">Built on Harvard &amp; Gallup data · 207,919 real people · 23 countries · 100% free &amp; private</div>
+      <h1>See the warning signs of distress <em>a year early</em> — and know when to trust AI.</h1>
       <p class="lede">
-        Most systems only detect anxiety or depression after someone is already in crisis.
-        <strong>ANAMNESIS</strong> turns the world’s largest longitudinal well-being study into an open,
-        privacy-preserving early-warning engine — showing <strong>who quietly slides into distress</strong>,
-        <strong>when AI must stay silent</strong>, and <strong>where “global AI” fails outside rich nations</strong>.
+        Most people only notice anxiety or depression after it turns into a crisis.
+        <strong>ANAMNESIS</strong> uses real one-year follow-up stories from <strong>23 countries</strong> to
+        show three simple things: <strong>what in everyday life comes before distress</strong>,
+        <strong>when AI should stay quiet instead of guessing</strong>, and
+        <strong>why one AI does not work the same in every country</strong>.
       </p>
       <div class="cta-row">
-        <button class="btn-primary" onclick="showTab('mirror', document.getElementById('nav-mirror'))">Try The Mirror &rarr;</button>
-        <button class="btn-secondary" onclick="showTab('atlas', document.getElementById('nav-atlas'))">Explore the 23-Country Atlas</button>
-        <button class="btn-secondary" onclick="showTab('evidence', document.getElementById('nav-evidence'))">Audit the Evidence</button>
+        <button class="btn-primary" onclick="showTab('mirror', document.getElementById('nav-mirror'))">Try it yourself &rarr;</button>
+        <button class="btn-secondary" onclick="showTab('atlas', document.getElementById('nav-atlas'))">Compare 23 countries</button>
+        <button class="btn-secondary" onclick="showTab('evidence', document.getElementById('nav-evidence'))">For engineers &amp; reviewers</button>
       </div>
     </div>
 
     <div class="grid-3">
       <div class="insight-card risk">
-        <div class="eyebrow">Finding 01 · Beyond symptoms</div>
-        <div class="insight-num" style="color:var(--risk);">0.78 <span style="font-size:20px; color:var(--muted);">vs 0.71</span></div>
-        <h3>Life structure beats a clinical screen alone</h3>
-        <p>Using <strong>zero</strong> depression, anxiety, or mental-health questions, childhood, loneliness, peace, and financial security still predict next year’s distress better than PHQ-4/GAD-2 symptoms alone (AUC +0.073).</p>
+        <div class="eyebrow">Takeaway 1 · Everyday life comes first</div>
+        <div class="insight-num" style="color:var(--risk);">78% <span style="font-size:20px; color:var(--muted);">vs 71%</span></div>
+        <h3>Life predicts distress better than mood alone</h3>
+        <p>Even <strong>without</strong> asking about sadness or worry today, loneliness, money stress, pain, and childhood predict next year’s distress better than a standard mood check alone.</p>
       </div>
       <div class="insight-card ochre">
-        <div class="eyebrow">Finding 02 · Honest AI</div>
-        <div class="insight-num" style="color:var(--ochre);">66.7%</div>
-        <h3>The model refuses to guess on recovery</h3>
-        <p>Human healing is shaped by life events no survey sees. With 90% conformal guarantees, ANAMNESIS flags clear Onset risks cleanly — yet automatically <strong>abstains on 2 of 3 recovery cases</strong> instead of overpromising.</p>
+        <div class="eyebrow">Takeaway 2 · Honest AI</div>
+        <div class="insight-num" style="color:var(--ochre);">2 in 3</div>
+        <h3>AI stays silent when life is unpredictable</h3>
+        <p>Healing depends on real-life events no survey sees. Instead of pretending to be sure, this tool <strong>abstains on 67% of recovery cases</strong> and asks for human judgment.</p>
       </div>
       <div class="insight-card teal">
-        <div class="eyebrow">Finding 03 · Cultural blind spot</div>
-        <div class="insight-num" style="color:var(--teal);">0.83 <span style="font-size:20px; color:var(--muted);">vs 0.53</span></div>
-        <h3>“Global” AI quietly breaks in the Global South</h3>
-        <p>A country-free model trained on other nations reads the <strong>UK (0.83)</strong> and <strong>US (0.82)</strong> accurately — yet drops near a coin flip in <strong>Nigeria (0.53, -13.8 pp blind spot)</strong> and <strong>India (0.57)</strong>.</p>
+        <div class="eyebrow">Takeaway 3 · Culture matters</div>
+        <div class="insight-num" style="color:var(--teal);">83% <span style="font-size:20px; color:var(--muted);">vs 53%</span></div>
+        <h3>One “global AI” misses half the world</h3>
+        <p>A model trained on other nations reads the <strong>UK (83%)</strong> and <strong>US (82%)</strong> well — but is barely better than a coin flip in <strong>Nigeria (53%)</strong> and <strong>India (57%)</strong>.</p>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:24px;">
-      <h2>What exists today vs. what ANAMNESIS adds</h2>
-      <p class="desc">Why build this? Because research papers stay locked in PDFs, and commercial wellness apps hide behind opaque scores.</p>
+      <h2>What this actually adds (in plain words)</h2>
+      <p class="desc">Reports explain the past. Quick quizzes check today. This gives you an open, honest look one year ahead.</p>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Existing approach</th>
-              <th>What it already does well</th>
-              <th>What is missing — and what ANAMNESIS adds</th>
+              <th>What already exists</th>
+              <th>What it does</th>
+              <th>What ANAMNESIS adds</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Academic GFS papers</strong> (<em>Nature</em>, 2025–26)</td>
-              <td>Gold-standard cohort design &amp; causal descriptions of population means</td>
-              <td>Static PDFs: no runnable dual-transition ML engine, no live API, no uncertainty abstention UI</td>
+              <td><strong>Research reports</strong> (Harvard / <em>Nature</em>)</td>
+              <td>Publish averages and findings in PDFs</td>
+              <td>Turns the same real data into a live, interactive tool anyone can try in seconds</td>
             </tr>
             <tr>
-              <td><strong>Clinical screens</strong> (PHQ-4, GAD-7)</td>
-              <td>Fast detection of distress happening <em>right now</em></td>
-              <td>Reactive snapshot: misses non-symptom life factors that precede onset 12 months earlier</td>
+              <td><strong>Short mental-health quizzes</strong></td>
+              <td>Tell you how you feel <em>right now</em></td>
+              <td>Looks <strong>12 months ahead</strong> using everyday life factors — not just today’s mood</td>
             </tr>
             <tr>
-              <td><strong>Corporate EAP / wellness tools</strong></td>
-              <td>Confidential therapy access &amp; pulse surveys</td>
-              <td>Closed black boxes, rarely audited for calibration, abstention, or cross-cultural transfer failure</td>
-            </tr>
-            <tr>
-              <td><strong>ANAMNESIS</strong> (open · MIT · 0.56 MB)</td>
-              <td colspan="2"><strong>One reproducible, stateless engine</strong> uniting non-symptom Onset + Recovery prediction, 90% split-conformal abstention, exact TreeSHAP explanations, and a live 23-country fairness audit.</td>
+              <td><strong>Paid workplace wellness apps</strong></td>
+              <td>Offer private chats &amp; hidden risk scores</td>
+              <td>100% open, saves <strong>zero</strong> personal data, admits uncertainty, and checks fairness across 23 nations</td>
             </tr>
           </tbody>
         </table>
@@ -703,41 +700,40 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
 
     <div class="grid-4">
       <div class="usecase">
-        <strong>Public Health &amp; Policy</strong>
-        <span>Shift budgets from late crisis care to upstream loneliness, pain, and economic stability programs.</span>
+        <strong>For Public Health</strong>
+        <span>Shows why reducing loneliness, pain, and money stress early beats waiting for emergencies.</span>
       </div>
       <div class="usecase">
-        <strong>Universities</strong>
-        <span>Flag why ages 18–29 trail elders in 14 of 23 countries — and guide student-support design early.</span>
+        <strong>For Universities</strong>
+        <span>Highlights why young adults (18–29) report lower life satisfaction than elders (60+) in 14 of 23 countries.</span>
       </div>
       <div class="usecase">
-        <strong>Employers &amp; Burnout</strong>
-        <span>Reference blueprint for deploying audited longitudinal early-warning models on internal pulse data.</span>
+        <strong>For Workplaces</strong>
+        <span>A clear, tested blueprint for spotting burnout risks early without spying on employees.</span>
       </div>
       <div class="usecase">
-        <strong>Responsible AI Auditors</strong>
-        <span>Live proof that uncalibrated cross-cultural models require local recalibration and abstention gates.</span>
+        <strong>For AI Builders</strong>
+        <span>Real proof that AI must say “I’m not sure” and be re-checked in every country before real use.</span>
       </div>
     </div>
 
     <div class="notice">
-      <strong>Ethical &amp; privacy boundary:</strong> Stateless research interface — <strong>zero inputs are saved</strong>.
-      Outputs reflect population-level statistical patterns from observational survey data, <strong>not a clinical diagnosis</strong>.
-      If you or someone you know is in distress, visit <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a> for free, confidential local support.
+      <strong>Privacy &amp; safety note:</strong> Nothing you click or adjust is saved. This is a learning and research tool, <strong>not a medical diagnosis</strong>.
+      If you or someone you know needs support right now, visit <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a> for free, confidential help.
     </div>
   </section>
 
   <!-- TAB 1: THE MIRROR -->
   <section id="tab-mirror" class="panel">
     <div class="notice" style="margin-top:20px;">
-      <strong>How to read this:</strong> Pick a real story preset or any of the 23 country medians, then move the sliders.
-      Everything runs instantaneously in memory — <strong>nothing is stored</strong>. Not a medical diagnosis; see <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a> for support.
+      <strong>3 quick steps:</strong> 1) Pick an example story or country &nbsp;·&nbsp; 2) Move any slider &nbsp;·&nbsp; 3) See the estimated 1-year outlook on the right.
+      Nothing is saved. Not medical advice — confidential help at <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>.
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <h2>Explore a Year-1 life profile</h2>
-        <p class="desc">Start with a real composite profile or adjust any of the 22 verified GFS variables below.</p>
+        <h2>Step 1 &amp; 2 · Describe a life today</h2>
+        <p class="desc">Click a real example or choose any country’s typical person below, then slide to explore.</p>
         <div class="story-strip">
           <button class="story-pill" onclick="applyStory('us_youth')">22 · Unmoored in the US</button>
           <button class="story-pill" onclick="applyStory('spain_mid')">47 · Spain median</button>
@@ -770,8 +766,8 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
         <div class="bar-bg"><div class="bar-fill" id="res-bar" style="width:0%; background: var(--steel);"></div></div>
         <div class="plain-sentence" id="res-plain">Adjust baseline sliders to evaluate a calibrated 12-month trajectory.</div>
 
-        <h3 style="font-family:var(--serif); font-size:17px; font-weight:400; margin:18px 0 4px;">What is moving this estimate most?</h3>
-        <p class="desc" style="margin-bottom:8px;">Terracotta pushes distress risk up (or lowers recovery); teal anchors resilience.</p>
+        <h3 style="font-family:var(--serif); font-size:17px; font-weight:400; margin:18px 0 4px;">Step 3 · What matters most in this estimate?</h3>
+        <p class="desc" style="margin-bottom:8px;">Red bars increase distress risk (or slow recovery); green bars help protect.</p>
         <div class="shap-list" id="shap-list"></div>
 
         <div class="cf-box">
