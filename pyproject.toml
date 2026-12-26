@@ -1,0 +1,36 @@
+[project]
+name = "anamnesis"
+version = "1.0.0"
+description = "Longitudinal prediction of human psychological distress onset and recovery on the Global Flourishing Study (23 countries)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Carlos Saritama" }]
+dependencies = [
+    "numpy==2.4.6",
+    "pandas==2.3.3",
+    "pyarrow==26.0.1",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "lightgbm==4.7.0",
+    "xgboost==3.2.0",
+    "joblib==1.6.0",
+    "fastapi==0.168.5",
+    "uvicorn==0.54.0",
+    "pydantic==2.14.4",
+    "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.2.0",
+    "nbformat>=5.10",
+    "nbclient>=0.10",
+    "ipykernel>=6.29",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

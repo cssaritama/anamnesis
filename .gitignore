@@ -1,0 +1,36 @@
+# Raw external datasets (downloaded reproducibly via src/download_data.py)
+data/raw/
+data/processed/gfs_wave2_check.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Temporary build / scratch outputs
+*.tmp
+*.log
+htmlcov/
+.coverage
