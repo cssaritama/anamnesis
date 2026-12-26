@@ -18,7 +18,7 @@ RUN pip install --upgrade pip && pip install \
     scipy==1.17.1 \
     scikit-learn==1.9.1 \
     lightgbm==4.7.0 \
-    xgboost==3.2.0 \
+    xgboost-cpu==3.2.0 \
     joblib==1.6.0 \
     fastapi==0.168.5 \
     uvicorn==0.54.0 \

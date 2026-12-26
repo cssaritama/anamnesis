@@ -27,3 +27,36 @@ jobs:
 
       - name: Run pytest suite
         run: python -m pytest -v
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install smoke client dependency
+        run: pip install httpx==0.28.1
+
+      - name: Build lean production Docker image (xgboost-cpu)
+        run: |
+          docker build -t anamnesis:ci .
+          docker images anamnesis:ci --format "IMAGE {{.Repository}}:{{.Tag}} SIZE={{.Size}}"
+
+      - name: Run container and verify live endpoints
+        run: |
+          docker run -d --name anamnesis-ci -p 9696:9696 anamnesis:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9696/health >/dev/null 2>&1; then
+              echo "Container ready on attempt $i"
+              break
+            fi
+            sleep 1
+          done
+          python test_service.py --url http://127.0.0.1:9696
+          docker stats anamnesis-ci --no-stream --format "MEM={{.MemUsage}} CPU={{.CPUPerc}}"
+          docker inspect anamnesis-ci --format "USER={{.Config.User}} HEALTH={{.State.Health.Status}}"
+          docker stop anamnesis-ci

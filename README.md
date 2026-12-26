@@ -194,6 +194,8 @@ Open **`http://localhost:9696/`** for the stateless 3-tab editorial web console:
 - **Global Atlas:** sortable 23-country table combining weighted Year 1 → Year 2 rates, the youth-vs-older satisfaction gap, and unseen-country LOCO metrics.
 - **Evidence & Model Card:** live audited metrics from `model/metadata.json`, ablations, limitations, and crisis resources.
 
+![ANAMNESIS Editorial Web Console — Evidence and Model Card](docs/figures/ui_evidence_console.png)
+
 ### Example API Calls
 
 ```bash
@@ -256,7 +258,10 @@ docker stop anamnesis-api
 ## 9. Cloud Deployment (€0 Free Tier)
 
 ### Primary: Render Blueprint (`render.yaml`)
-1. Connect `cssaritama/anamnesis` in the [Render Dashboard](https://dashboard.render.com/) via **New + → Blueprint**.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/cssaritama/anamnesis)
+
+1. Click **Deploy to Render** above (or connect `cssaritama/anamnesis` in the [Render Dashboard](https://dashboard.render.com/) via **New + → Blueprint**).
 2. Render builds `Dockerfile` automatically on the `free` plan with `/health` check and automatic HTTPS.
 3. Verify the deployed endpoint:
    ```bash
