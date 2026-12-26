@@ -299,7 +299,7 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
       --surface: #ffffff;
       --surface-alt: #f2efe9;
       --ink: #14212b;
-      --muted: #5b6770;
+      --muted: #55626d;
       --line: #e2ddd5;
       --risk: #b84a39;
       --teal: #1f6e6c;
@@ -314,63 +314,123 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.5;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 24px 72px; }
     header {
       border-bottom: 1px solid var(--line);
-      padding-bottom: 20px;
+      padding-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 16px;
     }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
     .eyebrow {
       font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
       font-weight: 600;
-      margin-bottom: 6px;
     }
-    h1 {
+    .logo {
       font-family: var(--serif);
-      font-size: clamp(28px, 4vw, 40px);
+      font-size: 28px;
       font-weight: 400;
-      margin: 0;
-      letter-spacing: -0.015em;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      cursor: pointer;
     }
-    header > div:first-child { flex: 1 1 520px; }
-    .subtitle { color: var(--muted); font-size: 14.5px; max-width: 650px; margin: 6px 0 0; }
     .nav { display: flex; gap: 6px; flex-wrap: nowrap; flex: none; }
+    @media (max-width: 680px) { .nav { flex-wrap: wrap; } }
     .tab-btn {
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
-      padding: 8px 16px;
+      padding: 8px 15px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
+    .tab-btn:hover { border-color: var(--ink); }
     .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .notice {
-      margin: 18px 0 24px;
-      padding: 12px 16px;
-      background: var(--surface-alt);
-      border-left: 3px solid var(--steel);
-      font-size: 12.5px;
-      color: var(--ink);
-      border-radius: 0 6px 6px 0;
-    }
-    .notice strong { font-weight: 600; }
-    .panel { display: none; }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
     .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero / Overview */
+    .hero { padding: 44px 0 28px; max-width: 900px; }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4.8vw, 52px);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 12px 0 18px;
+    }
+    .hero h1 em { font-style: italic; color: var(--risk); }
+    .hero p.lede {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 0 26px;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary:hover, .btn-secondary:hover { opacity: 0.9; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 22px 0 30px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0 28px; }
     .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: start; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--ink);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .insight-card.risk { border-top-color: var(--risk); }
+    .insight-card.teal { border-top-color: var(--teal); }
+    .insight-card.ochre { border-top-color: var(--ochre); }
+    .insight-num {
+      font-family: var(--serif);
+      font-size: 38px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .insight-card h3 { font-size: 14.5px; font-weight: 700; margin: 2px 0 0; }
+    .insight-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -379,13 +439,46 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
     }
     .card h2 {
       font-family: var(--serif);
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 400;
-      margin: 0 0 4px;
+      margin: 0 0 6px;
     }
-    .card .desc { font-size: 12.5px; color: var(--muted); margin: 0 0 18px; }
-    .controls-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-    select, .action-btn {
+    .card .desc { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+
+    .usecase {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 13px;
+    }
+    .usecase strong { display: block; margin-bottom: 4px; color: var(--ink); }
+    .usecase span { color: var(--muted); font-size: 12.5px; }
+
+    .notice {
+      margin: 18px 0 22px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--steel);
+      font-size: 12.5px;
+      color: var(--ink);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Story preset pills */
+    .story-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .story-pill {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .story-pill:hover { border-color: var(--steel); background: #fff; }
+    .controls-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    select {
       font-family: var(--sans);
       font-size: 13px;
       padding: 9px 12px;
@@ -394,15 +487,7 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
       background: var(--bg);
       color: var(--ink);
     }
-    .action-btn {
-      background: var(--teal);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .action-btn:hover { opacity: 0.92; }
-    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 18px; }
     @media (max-width: 600px) { .slider-grid { grid-template-columns: 1fr; } }
     .field label {
       display: flex;
@@ -410,13 +495,14 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
       font-size: 12px;
       color: var(--ink);
       font-weight: 500;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .field label span.val { font-variant-numeric: tabular-nums; color: var(--steel); font-weight: 700; }
     input[type="range"] { width: 100%; accent-color: var(--steel); cursor: pointer; }
     .toggle-row { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; font-size: 12.5px; }
     .toggle-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--muted); }
-    .kpi-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    .kpi-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
     .prob-num {
       font-family: var(--serif);
       font-size: 56px;
@@ -424,23 +510,33 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
+    .plain-sentence {
+      font-size: 14.5px;
+      color: var(--ink);
+      background: var(--bg);
+      border-left: 3px solid var(--line);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0;
+    }
     .badge {
       display: inline-block;
       padding: 5px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
     .b-low { background: #e3f0ef; color: var(--teal); }
     .b-high { background: #f8e4e0; color: var(--risk); }
     .b-abstain { background: #f6ecd8; color: var(--ochre); }
-    .bar-bg { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+    .bar-bg { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-    .shap-list { margin-top: 14px; }
+
+    .shap-list { margin-top: 10px; }
     .shap-row {
       display: grid;
-      grid-template-columns: 165px 1fr 56px;
+      grid-template-columns: 175px 1fr 56px;
       gap: 10px;
       align-items: center;
       font-size: 12px;
@@ -451,6 +547,7 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
     .shap-bar-wrap .center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #bfb8ac; }
     .shap-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
     .num { font-variant-numeric: tabular-nums; text-align: right; }
+
     .cf-box {
       margin-top: 18px;
       padding: 14px 16px;
@@ -458,17 +555,49 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
       border-radius: 8px;
       background: var(--bg);
     }
+    .cf-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .cf-chip {
+      background: var(--surface);
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cf-chip:hover { background: var(--teal); color: #fff; }
     .cf-delta { font-family: var(--serif); font-size: 26px; font-variant-numeric: tabular-nums; }
+
+    details.tech { margin-top: 14px; font-size: 12px; color: var(--muted); }
+    details.tech summary { cursor: pointer; font-weight: 600; color: var(--steel); }
+    details.tech div { margin-top: 6px; padding: 10px; background: var(--bg); border-radius: 6px; }
+
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
     th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); cursor: pointer; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.clickable:hover { background: var(--surface-alt); cursor: pointer; }
+
     .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .mini-kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .mini-kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+    }
     .mini-kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
-    .mini-kpi .big { font-family: var(--serif); font-size: 28px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .mini-kpi .big { font-family: var(--serif); font-size: 30px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+    .svg-atlas-wrap { margin: 8px 0 22px; overflow-x: auto; }
+    .svg-atlas-wrap svg { display: block; width: 100%; max-width: 1080px; height: auto; }
+
     footer {
-      margin-top: 40px;
+      margin-top: 44px;
       padding-top: 16px;
       border-top: 1px solid var(--line);
       font-size: 11.5px;
@@ -484,39 +613,143 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
 <body>
 <div class="wrap">
   <header>
-    <div>
+    <div class="brand">
       <div class="eyebrow">Systems Intelligence · Global Flourishing Study (23 Countries)</div>
-      <h1>ANAMNESIS</h1>
-      <p class="subtitle">
-        A longitudinal observatory estimating 12-month onset of psychological distress and recovery trajectories
-        from <strong>207,919 lives</strong> — with calibrated probabilities, conformal abstention, and exact TreeSHAP explanations.
-      </p>
+      <div class="logo" onclick="showTab('overview', document.getElementById('nav-overview'))">ANAMNESIS</div>
     </div>
     <nav class="nav" role="tablist">
-      <button class="tab-btn active" onclick="showTab('mirror', this)">The Mirror</button>
-      <button class="tab-btn" onclick="showTab('atlas', this)">Global Atlas</button>
-      <button class="tab-btn" onclick="showTab('evidence', this)">Evidence &amp; Model Card</button>
+      <button id="nav-overview" class="tab-btn active" onclick="showTab('overview', this)">Overview</button>
+      <button id="nav-mirror" class="tab-btn" onclick="showTab('mirror', this)">The Mirror</button>
+      <button id="nav-atlas" class="tab-btn" onclick="showTab('atlas', this)">Global Atlas</button>
+      <button id="nav-evidence" class="tab-btn" onclick="showTab('evidence', this)">Evidence &amp; Model Card</button>
     </nav>
   </header>
 
-  <div class="notice">
-    <strong>Ethical &amp; privacy boundary:</strong> Stateless research interface — <strong>zero inputs are saved</strong>.
-    Outputs reflect population-level statistical patterns from observational survey data, <strong>not a clinical diagnosis</strong>.
-    If you or someone you know is in distress, visit <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a> for free, confidential local support.
-  </div>
+  <!-- TAB 0: OVERVIEW / STORY LANDING -->
+  <section id="tab-overview" class="panel active">
+    <div class="hero">
+      <div class="eyebrow">207,919 real adults · 125,996 two-wave trajectories · Harvard · Baylor · Gallup · COS</div>
+      <h1>What breaks a person shows up in <em>their life</em> a year before it shows up on a test.</h1>
+      <p class="lede">
+        Most systems only detect anxiety or depression after someone is already in crisis.
+        <strong>ANAMNESIS</strong> turns the world’s largest longitudinal well-being study into an open,
+        privacy-preserving early-warning engine — showing <strong>who quietly slides into distress</strong>,
+        <strong>when AI must stay silent</strong>, and <strong>where “global AI” fails outside rich nations</strong>.
+      </p>
+      <div class="cta-row">
+        <button class="btn-primary" onclick="showTab('mirror', document.getElementById('nav-mirror'))">Try The Mirror &rarr;</button>
+        <button class="btn-secondary" onclick="showTab('atlas', document.getElementById('nav-atlas'))">Explore the 23-Country Atlas</button>
+        <button class="btn-secondary" onclick="showTab('evidence', document.getElementById('nav-evidence'))">Audit the Evidence</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="insight-card risk">
+        <div class="eyebrow">Finding 01 · Beyond symptoms</div>
+        <div class="insight-num" style="color:var(--risk);">0.78 <span style="font-size:20px; color:var(--muted);">vs 0.71</span></div>
+        <h3>Life structure beats a clinical screen alone</h3>
+        <p>Using <strong>zero</strong> depression, anxiety, or mental-health questions, childhood, loneliness, peace, and financial security still predict next year’s distress better than PHQ-4/GAD-2 symptoms alone (AUC +0.073).</p>
+      </div>
+      <div class="insight-card ochre">
+        <div class="eyebrow">Finding 02 · Honest AI</div>
+        <div class="insight-num" style="color:var(--ochre);">66.7%</div>
+        <h3>The model refuses to guess on recovery</h3>
+        <p>Human healing is shaped by life events no survey sees. With 90% conformal guarantees, ANAMNESIS flags clear Onset risks cleanly — yet automatically <strong>abstains on 2 of 3 recovery cases</strong> instead of overpromising.</p>
+      </div>
+      <div class="insight-card teal">
+        <div class="eyebrow">Finding 03 · Cultural blind spot</div>
+        <div class="insight-num" style="color:var(--teal);">0.83 <span style="font-size:20px; color:var(--muted);">vs 0.53</span></div>
+        <h3>“Global” AI quietly breaks in the Global South</h3>
+        <p>A country-free model trained on other nations reads the <strong>UK (0.83)</strong> and <strong>US (0.82)</strong> accurately — yet drops near a coin flip in <strong>Nigeria (0.53, -13.8 pp blind spot)</strong> and <strong>India (0.57)</strong>.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h2>What exists today vs. what ANAMNESIS adds</h2>
+      <p class="desc">Why build this? Because research papers stay locked in PDFs, and commercial wellness apps hide behind opaque scores.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Existing approach</th>
+              <th>What it already does well</th>
+              <th>What is missing — and what ANAMNESIS adds</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Academic GFS papers</strong> (<em>Nature</em>, 2025–26)</td>
+              <td>Gold-standard cohort design &amp; causal descriptions of population means</td>
+              <td>Static PDFs: no runnable dual-transition ML engine, no live API, no uncertainty abstention UI</td>
+            </tr>
+            <tr>
+              <td><strong>Clinical screens</strong> (PHQ-4, GAD-7)</td>
+              <td>Fast detection of distress happening <em>right now</em></td>
+              <td>Reactive snapshot: misses non-symptom life factors that precede onset 12 months earlier</td>
+            </tr>
+            <tr>
+              <td><strong>Corporate EAP / wellness tools</strong></td>
+              <td>Confidential therapy access &amp; pulse surveys</td>
+              <td>Closed black boxes, rarely audited for calibration, abstention, or cross-cultural transfer failure</td>
+            </tr>
+            <tr>
+              <td><strong>ANAMNESIS</strong> (open · MIT · 0.56 MB)</td>
+              <td colspan="2"><strong>One reproducible, stateless engine</strong> uniting non-symptom Onset + Recovery prediction, 90% split-conformal abstention, exact TreeSHAP explanations, and a live 23-country fairness audit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="usecase">
+        <strong>Public Health &amp; Policy</strong>
+        <span>Shift budgets from late crisis care to upstream loneliness, pain, and economic stability programs.</span>
+      </div>
+      <div class="usecase">
+        <strong>Universities</strong>
+        <span>Flag why ages 18–29 trail elders in 14 of 23 countries — and guide student-support design early.</span>
+      </div>
+      <div class="usecase">
+        <strong>Employers &amp; Burnout</strong>
+        <span>Reference blueprint for deploying audited longitudinal early-warning models on internal pulse data.</span>
+      </div>
+      <div class="usecase">
+        <strong>Responsible AI Auditors</strong>
+        <span>Live proof that uncalibrated cross-cultural models require local recalibration and abstention gates.</span>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Ethical &amp; privacy boundary:</strong> Stateless research interface — <strong>zero inputs are saved</strong>.
+      Outputs reflect population-level statistical patterns from observational survey data, <strong>not a clinical diagnosis</strong>.
+      If you or someone you know is in distress, visit <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a> for free, confidential local support.
+    </div>
+  </section>
 
   <!-- TAB 1: THE MIRROR -->
-  <section id="tab-mirror" class="panel active">
+  <section id="tab-mirror" class="panel">
+    <div class="notice" style="margin-top:20px;">
+      <strong>How to read this:</strong> Pick a real story preset or any of the 23 country medians, then move the sliders.
+      Everything runs instantaneously in memory — <strong>nothing is stored</strong>. Not a medical diagnosis; see <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a> for support.
+    </div>
+
     <div class="grid-2">
       <div class="card">
-        <h2>Baseline profile (Year 1)</h2>
-        <p class="desc">Load any real country median from the Global Flourishing Study, then explore how each factor shifts the 12-month trajectory.</p>
+        <h2>Explore a Year-1 life profile</h2>
+        <p class="desc">Start with a real composite profile or adjust any of the 22 verified GFS variables below.</p>
+        <div class="story-strip">
+          <button class="story-pill" onclick="applyStory('us_youth')">22 · Unmoored in the US</button>
+          <button class="story-pill" onclick="applyStory('spain_mid')">47 · Spain median</button>
+          <button class="story-pill" onclick="applyStory('brazil_adv')">28 · Adversity in Brazil</button>
+          <button class="story-pill" onclick="applyStory('japan_rec')">34 · Recovery path in Japan</button>
+        </div>
         <div class="controls-top">
           <select id="country-select" onchange="loadCountryPreset(this.value)"></select>
           <select id="task-select" onchange="runScore()">
             <option value="auto">Auto cohort (PHQ-4 &ge; 6 &rarr; Recovery)</option>
-            <option value="onset">Force: Distress Onset (Y1 &lt; 6)</option>
-            <option value="recovery">Force: Recovery (Y1 &ge; 6)</option>
+            <option value="onset">Cohort A: Distress Onset (Y1 &lt; 6)</option>
+            <option value="recovery">Cohort B: Recovery (Y1 &ge; 6)</option>
           </select>
         </div>
 
@@ -535,33 +768,42 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
           <span class="badge b-abstain" id="res-tier">—</span>
         </div>
         <div class="bar-bg"><div class="bar-fill" id="res-bar" style="width:0%; background: var(--steel);"></div></div>
-        <p class="desc" id="res-interp" style="margin-bottom:8px;">Adjust baseline sliders to evaluate a calibrated trajectory.</p>
-        <div style="font-size:11.5px; color:var(--muted);" id="res-meta"></div>
+        <div class="plain-sentence" id="res-plain">Adjust baseline sliders to evaluate a calibrated 12-month trajectory.</div>
 
-        <h3 style="font-family:var(--serif); font-size:16px; font-weight:400; margin:20px 0 6px;">Exact TreeSHAP drivers (log-odds)</h3>
+        <h3 style="font-family:var(--serif); font-size:17px; font-weight:400; margin:18px 0 4px;">What is moving this estimate most?</h3>
+        <p class="desc" style="margin-bottom:8px;">Terracotta pushes distress risk up (or lowers recovery); teal anchors resilience.</p>
         <div class="shap-list" id="shap-list"></div>
 
         <div class="cf-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div>
-              <div class="eyebrow" style="margin:0;">Counterfactual Stress-Test</div>
-              <div style="font-size:12px; color:var(--muted);">+2 belonging · +2 purpose · +2 exercise days · -2 loneliness</div>
-            </div>
-            <button class="action-btn" onclick="runCounterfactual()">Simulate levers</button>
+          <div class="eyebrow" style="margin:0;">“What if…” observational stress-test</div>
+          <div style="font-size:12px; color:var(--muted);">Test one change at a time inside the trained model (correlation, not guaranteed cause):</div>
+          <div class="cf-btns">
+            <button class="cf-chip" onclick="runCounterfactual({lonely_rev_y1:-3})">Less loneliness (-3)</button>
+            <button class="cf-chip" onclick="runCounterfactual({expenses_secure_y1:3})">Financial breathing room (+3)</button>
+            <button class="cf-chip" onclick="runCounterfactual({days_exercise_y1:3, life_balance_y1:1})">Movement &amp; balance</button>
+            <button class="cf-chip" onclick="runCounterfactual({belonging_y1:2, life_purpose_y1:2, lonely_rev_y1:-2})">Combined anchors</button>
           </div>
           <div id="cf-result" style="margin-top:10px; font-size:12.5px; color:var(--muted);">
-            Click “Simulate levers” to compare the model’s observational perturbation.
+            Choose a scenario above to compare baseline vs. perturbed trajectory.
           </div>
         </div>
+
+        <details class="tech">
+          <summary>Technical &amp; audit details (model, τ*, conformal set)</summary>
+          <div id="res-meta"></div>
+        </details>
       </div>
     </div>
   </section>
 
   <!-- TAB 2: GLOBAL ATLAS -->
   <section id="tab-atlas" class="panel">
-    <div class="card">
-      <h2>23-Country Trajectory Atlas &amp; Transfer Audit</h2>
-      <p class="desc">Weighted Year 1 → Year 2 population estimates paired with unseen-country Leave-One-Country-Out (LOCO) ROC-AUC. Click column headers to sort.</p>
+    <div class="card" style="margin-top:20px;">
+      <h2>Where youth trail elders — and where global AI breaks</h2>
+      <p class="desc">In 14 of 23 countries, ages 18–29 report lower life satisfaction than ages 60+ (weighted Year 1). Click any row in the chart or table to open that country in <strong>The Mirror</strong>.</p>
+      <div class="svg-atlas-wrap" id="atlas-svg-host"></div>
+
+      <h3 style="font-family:var(--serif); font-size:19px; font-weight:400; margin:16px 0 8px;">Full 23-country table (click column headers to sort)</h3>
       <div style="overflow-x:auto;">
         <table id="atlas-table">
           <thead>
@@ -574,8 +816,8 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
               <th class="num" onclick="sortAtlas('loneliness_y1_mean')">Loneliness</th>
               <th class="num" onclick="sortAtlas('purpose_y1_mean')">Purpose</th>
               <th class="num" onclick="sortAtlas('abused_child_rate')">Abuse %</th>
-              <th class="num" onclick="sortAtlas('loco_onset_auc')">LOCO Onset AUC</th>
-              <th class="num" onclick="sortAtlas('loco_recovery_auc')">LOCO Recov. AUC</th>
+              <th class="num" onclick="sortAtlas('loco_onset_auc')">Unseen Onset AUC</th>
+              <th class="num" onclick="sortAtlas('loco_recovery_auc')">Unseen Recov. AUC</th>
             </tr>
           </thead>
           <tbody id="atlas-body"></tbody>
@@ -586,31 +828,31 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
 
   <!-- TAB 3: EVIDENCE & MODEL CARD -->
   <section id="tab-evidence" class="panel">
-    <div class="metrics-grid" id="evidence-kpis"></div>
+    <div class="metrics-grid" id="evidence-kpis" style="margin-top:20px;"></div>
     <div class="grid-2">
       <div class="card">
         <h2>Validation Benchmark &amp; Ablation</h2>
-        <p class="desc">Strict anti-leakage baseline (_Y1 only). Compare symptom-only baseline vs. structural-only (no PHQ/GAD) vs. serving 22-feature model vs. 76-feature research ceiling.</p>
+        <p class="desc">Strict anti-leakage baseline (_Y1 only). Compare symptom-only baseline vs. structural-only (zero PHQ/GAD/MH) vs. serving 22-feature model vs. 76-feature research ceiling.</p>
         <div id="benchmark-tables"></div>
       </div>
       <div class="card">
-        <h2>Calibration, Conformal &amp; Limitations</h2>
-        <p class="desc">Every calibrator, split-conformal quantile (&alpha;=0.10), and threshold is fit strictly on validation data and audited once on untouched held-out test records.</p>
-        <div id="limits-content" style="font-size:13px; color:var(--ink); line-height:1.6;"></div>
+        <h2>Calibration, Conformal &amp; Honest Limitations</h2>
+        <p class="desc">Every calibrator, split-conformal quantile (&alpha;=0.10), and threshold is fit strictly on validation data and evaluated once on untouched held-out test records.</p>
+        <div id="limits-content" style="font-size:13px; color:var(--ink); line-height:1.65;"></div>
       </div>
     </div>
   </section>
 
   <footer>
     <span>Data: Harvard Human Flourishing Program · Baylor · Gallup · COS — <a href="https://doi.org/10.17605/OSF.IO/3JTZ8" target="_blank" rel="noopener">DOI 10.17605/OSF.IO/3JTZ8</a> (CC BY 4.0)</span>
-    <span>ANAMNESIS v1.0 · Stateless API: <a href="/docs">/docs</a> · <a href="/model-card">/model-card</a></span>
+    <span>ANAMNESIS v1.0 · Stateless API: <a href="/docs">/docs</a> · <a href="/model-card">/model-card</a> · <a href="https://github.com/cssaritama/anamnesis" target="_blank" rel="noopener">GitHub</a></span>
   </footer>
 </div>
 
 <script>
 const SLIDER_DEFS = [
   { key: 'age', label: 'Age (years)', min: 18, max: 90, step: 1, val: 30 },
-  { key: 'phq4_y1', label: 'Baseline distress (PHQ-4)', min: 0, max: 12, step: 1, val: 3 },
+  { key: 'phq4_y1', label: 'Recent distress (PHQ-4)', min: 0, max: 12, step: 1, val: 3 },
   { key: 'mental_health_y1', label: 'Self-rated mental health', min: 0, max: 10, step: 1, val: 7 },
   { key: 'suffering_sev_y1', label: 'Overall suffering (0–3)', min: 0, max: 3, step: 1, val: 1 },
   { key: 'lonely_rev_y1', label: 'Loneliness burden', min: 0, max: 10, step: 1, val: 4 },
@@ -629,20 +871,59 @@ const SLIDER_DEFS = [
   { key: 'discriminated_sev_y1', label: 'Discrimination (0–3)', min: 0, max: 3, step: 1, val: 0 },
 ];
 
+const STORIES = {
+  us_youth: { country_code: 22, age: 22, phq4_y1: 3, mental_health_y1: 6, suffering_sev_y1: 1, lonely_rev_y1: 8, belonging_y1: 3, close_to_y1: 0, people_help_y1: 4, life_purpose_y1: 3, hope_future_y1: 5, peace_y1: 2, forgive_y1: 2, grateful_y1: 5, expenses_secure_y1: 3, days_exercise_y1: 1, bodily_pain_sev_y1: 1, emotional_stability_y1: 3.0, life_balance_y1: 2, discriminated_sev_y1: 1, abused_child_y1: 0, outsider_child_y1: 1 },
+  brazil_adv: { country_code: 3, age: 28, phq4_y1: 4, mental_health_y1: 6, suffering_sev_y1: 2, lonely_rev_y1: 6, belonging_y1: 5, close_to_y1: 1, people_help_y1: 6, life_purpose_y1: 7, hope_future_y1: 7, peace_y1: 2, forgive_y1: 2, grateful_y1: 7, expenses_secure_y1: 3, days_exercise_y1: 2, bodily_pain_sev_y1: 1, emotional_stability_y1: 3.5, life_balance_y1: 2, discriminated_sev_y1: 1, abused_child_y1: 1, outsider_child_y1: 1 },
+  japan_rec: { country_code: 9, age: 34, phq4_y1: 7, mental_health_y1: 5, suffering_sev_y1: 2, lonely_rev_y1: 4, belonging_y1: 7, close_to_y1: 1, people_help_y1: 8, life_purpose_y1: 7, hope_future_y1: 7, peace_y1: 2, forgive_y1: 3, grateful_y1: 7, expenses_secure_y1: 6, days_exercise_y1: 4, bodily_pain_sev_y1: 1, emotional_stability_y1: 4.0, life_balance_y1: 2, discriminated_sev_y1: 0, abused_child_y1: 0, outsider_child_y1: 0 },
+};
+
 let ATLAS_DATA = [];
 let SORT_KEY = 'youth_vs_older_gap';
 let SORT_ASC = true;
 let DEBOUNCE = null;
 
 function buildSliders() {
-  const host = document.getElementById('sliders');
-  host.innerHTML = SLIDER_DEFS.map(s => `
+  document.getElementById('sliders').innerHTML = SLIDER_DEFS.map(s => `
     <div class="field">
       <label>${s.label} <span class="val" id="v_${s.key}">${s.val}</span></label>
       <input type="range" id="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}"
         oninput="document.getElementById('v_${s.key}').textContent=this.value; scheduleScore();" />
     </div>
   `).join('');
+}
+
+function setFormValues(d) {
+  for (const s of SLIDER_DEFS) {
+    if (d[s.key] !== undefined) {
+      let val = Math.max(s.min, Math.min(s.max, Math.round(d[s.key] / s.step) * s.step));
+      document.getElementById(s.key).value = val;
+      document.getElementById('v_' + s.key).textContent = val;
+    }
+  }
+  if (d.abused_child_y1 !== undefined) document.getElementById('abused_child_y1').checked = (d.abused_child_y1 || 0) >= 0.5;
+  if (d.outsider_child_y1 !== undefined) document.getElementById('outsider_child_y1').checked = (d.outsider_child_y1 || 0) >= 0.5;
+  if (d.close_to_y1 !== undefined) document.getElementById('close_to_y1').checked = (d.close_to_y1 ?? 1) >= 0.5;
+}
+
+function applyStory(key) {
+  if (key === 'spain_mid') {
+    document.getElementById('country-select').value = '17';
+    loadCountryPreset(17);
+    return;
+  }
+  const st = STORIES[key];
+  if (!st) return;
+  document.getElementById('country-select').value = String(st.country_code);
+  document.getElementById('task-select').value = 'auto';
+  setFormValues(st);
+  runScore();
+}
+
+function openCountryInMirror(code) {
+  document.getElementById('country-select').value = String(code);
+  loadCountryPreset(code);
+  showTab('mirror', document.getElementById('nav-mirror'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function getPayload() {
@@ -653,27 +934,14 @@ function getPayload() {
     outsider_child_y1: document.getElementById('outsider_child_y1').checked ? 1 : 0,
     close_to_y1: document.getElementById('close_to_y1').checked ? 1 : 0,
   };
-  for (const s of SLIDER_DEFS) {
-    p[s.key] = parseFloat(document.getElementById(s.key).value);
-  }
+  for (const s of SLIDER_DEFS) p[s.key] = parseFloat(document.getElementById(s.key).value);
   return p;
 }
 
 function loadCountryPreset(code) {
   const c = ATLAS_DATA.find(r => String(r.country_code) === String(code));
   if (!c) return;
-  const d = c.preset_defaults || {};
-  for (const s of SLIDER_DEFS) {
-    if (d[s.key] !== undefined) {
-      let val = d[s.key];
-      val = Math.max(s.min, Math.min(s.max, Math.round(val / s.step) * s.step));
-      document.getElementById(s.key).value = val;
-      document.getElementById('v_' + s.key).textContent = val;
-    }
-  }
-  document.getElementById('abused_child_y1').checked = (d.abused_child_y1 || 0) >= 0.5;
-  document.getElementById('outsider_child_y1').checked = (d.outsider_child_y1 || 0) >= 0.5;
-  document.getElementById('close_to_y1').checked = (d.close_to_y1 ?? 1) >= 0.5;
+  setFormValues(c.preset_defaults || {});
   runScore();
 }
 
@@ -683,20 +951,24 @@ function scheduleScore() {
 }
 
 async function runScore() {
+  document.getElementById('cf-result').textContent = 'Choose a scenario above to compare baseline vs. perturbed trajectory.';
   const res = await fetch('/predict', {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(getPayload())
   });
   const data = await res.json();
-  const pct = (data.probability_calibrated * 100).toFixed(1) + '%';
   const isOnset = data.task === 'onset';
+  const pctNum = data.probability_calibrated * 100;
+  const inTen = (data.probability_calibrated * 10).toFixed(1);
+  const baseStr = isOnset ? '1.3 in 10 (12.8%)' : '4.6 in 10 (46.2%)';
+
   document.getElementById('res-task-label').textContent =
-    isOnset ? 'COHORT A · 12-MONTH DISTRESS ONSET PROBABILITY' : 'COHORT B · 12-MONTH RECOVERY PROBABILITY';
+    isOnset ? '12-MONTH CHANCE OF ENTERING SERIOUS DISTRESS (ONSET)' : '12-MONTH CHANCE OF RECOVERING (RECOVERY)';
   const pEl = document.getElementById('res-prob');
-  pEl.textContent = pct;
+  pEl.textContent = pctNum.toFixed(1) + '%';
   pEl.style.color = isOnset ? 'var(--risk)' : 'var(--teal)';
 
   const bar = document.getElementById('res-bar');
-  bar.style.width = (data.probability_calibrated * 100).toFixed(1) + '%';
+  bar.style.width = pctNum.toFixed(1) + '%';
   bar.style.background = isOnset ? 'var(--risk)' : 'var(--teal)';
 
   const t = data.conformal.certainty_tier;
@@ -706,7 +978,7 @@ async function runScore() {
     badge.textContent = isOnset ? 'ELEVATED vs τ* · REVIEW' : 'LOW RECOVERY vs τ* · SUPPORT';
   } else if (t === 'ABSTAIN_UNCERTAIN') {
     badge.className = 'badge b-abstain';
-    badge.textContent = 'CONFORMAL ABSTAIN · REVIEW';
+    badge.textContent = 'UNCERTAIN · HUMAN REVIEW';
   } else if (t === 'CONFIDENT_HIGH') {
     badge.className = 'badge ' + (isOnset ? 'b-high' : 'b-low');
     badge.textContent = isOnset ? 'HIGH RISK · SET {1}' : 'LIKELY RECOVERY · SET {1}';
@@ -715,10 +987,13 @@ async function runScore() {
     badge.textContent = isOnset ? 'BELOW τ* · SET {0}' : 'CONFORMAL SET {0}';
   }
 
-  document.getElementById('res-interp').textContent = data.interpretation;
+  document.getElementById('res-plain').innerHTML = isOnset
+    ? `Among 10 adults with this baseline profile, roughly <strong>${inTen}</strong> report moderate-to-severe distress a year later — compared with the global baseline of <strong>${baseStr}</strong>.`
+    : `Among 10 distressed adults with this profile, roughly <strong>${inTen}</strong> recover below the threshold a year later — vs. the global average of <strong>${baseStr}</strong>. ${t === 'ABSTAIN_UNCERTAIN' ? '<strong>The model marks this case uncertain and defers to human review.</strong>' : ''}`;
+
   document.getElementById('res-meta').textContent =
-    `Model: ${data.model_architecture} · Calibration: ${data.calibration_method} · ` +
-    `τ* = ${data.decision_threshold} · Conformal set (90% target): {${data.conformal.prediction_set.join(', ')}}`;
+    `Model: ${data.model_architecture} · Raw: ${(data.probability_raw*100).toFixed(1)}% → Calibrated (${data.calibration_method}): ${pctNum.toFixed(1)}% · ` +
+    `Decision threshold τ* = ${data.decision_threshold} · 90% Conformal set: {${data.conformal.prediction_set.join(', ')}} · SHAP additivity error: ${data.shap_additivity_error}`;
 
   const maxAbs = Math.max(0.15, ...data.top_drivers.map(d => Math.abs(d.shap_log_odds)));
   document.getElementById('shap-list').innerHTML = data.top_drivers.slice(0, 8).map(d => {
@@ -731,29 +1006,68 @@ async function runScore() {
       <div class="shap-bar-wrap"><div class="center"></div>
         <div class="shap-bar" style="left:${left}%; width:${width}%; background:${color};"></div>
       </div>
-      <div class="num" style="color:${color}; font-weight:600;">${v >= 0 ? '+' : ''}${v.toFixed(3)}</div>
+      <div class="num" style="color:${color}; font-weight:600;">${v >= 0 ? '+' : ''}${v.toFixed(2)}</div>
     </div>`;
   }).join('');
 }
 
-async function runCounterfactual() {
+async function runCounterfactual(deltas) {
   const res = await fetch('/counterfactual', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({
-      baseline: getPayload(),
-      lever_deltas: { belonging_y1: 2, life_purpose_y1: 2, days_exercise_y1: 2, lonely_rev_y1: -2 }
-    })
+    body: JSON.stringify({ baseline: getPayload(), lever_deltas: deltas })
   });
   const d = await res.json();
   const sign = d.probability_delta_pp > 0 ? '+' : '';
   const good = (d.task === 'onset' && d.probability_delta_pp < 0) || (d.task === 'recovery' && d.probability_delta_pp > 0);
+  const flatNote = Math.abs(d.probability_delta_pp) < 0.2 || !good
+    ? ' Notice that single-lever perturbations in observational surveys can look flat or counter-intuitive (confounding / ceiling-response bias) — why this is <strong>not</strong> causal advice.'
+    : '';
   document.getElementById('cf-result').innerHTML = `
     <div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;">
       <span class="cf-delta" style="color:${good ? 'var(--teal)' : 'var(--ochre)'};">${sign}${d.probability_delta_pp.toFixed(1)} pp</span>
       <span>${(d.baseline_probability*100).toFixed(1)}% &rarr; <strong>${(d.counterfactual_probability*100).toFixed(1)}%</strong> (${d.task})</span>
     </div>
-    <div style="font-size:11.5px; margin-top:4px;">${d.caveat}</div>
+    <div style="font-size:11.5px; margin-top:4px;">${d.caveat}${flatNote}</div>
   `;
+}
+
+function renderAtlasSVG() {
+  const rows = [...ATLAS_DATA].filter(r => r.youth_vs_older_gap != null)
+    .sort((a, b) => a.youth_vs_older_gap - b.youth_vs_older_gap);
+  if (!rows.length) return;
+  const W = 980, rowH = 24, padL = 148, padR = 90, padT = 36, padB = 34;
+  const H = padT + rows.length * rowH + padB;
+  const minX = 4.0, maxX = 8.6;
+  const sx = v => padL + ((v - minX) / (maxX - minX)) * (W - padL - padR);
+
+  let ticks = '';
+  for (let v = 4; v <= 8.5; v += 1) {
+    const x = sx(v);
+    ticks += `<line x1="${x}" y1="${padT-6}" x2="${x}" y2="${H-padB}" stroke="#e6e2dc" stroke-dasharray="3 3" />`;
+    ticks += `<text x="${x}" y="${H-12}" font-size="11" fill="#55626d" text-anchor="middle">${v}</text>`;
+  }
+  let body = '';
+  rows.forEach((r, i) => {
+    const y = padT + i * rowH + rowH / 2;
+    const xY = sx(r.youth_life_sat_y1), xO = sx(r.older_life_sat_y1);
+    const col = r.youth_vs_older_gap < 0 ? '#b84a39' : '#1f6e6c';
+    const gTxt = (r.youth_vs_older_gap >= 0 ? '+' : '') + r.youth_vs_older_gap.toFixed(2);
+    body += `<g style="cursor:pointer" onclick="openCountryInMirror(${r.country_code})">
+      <rect x="0" y="${y - rowH/2}" width="${W}" height="${rowH}" fill="transparent" />
+      <text x="${padL-10}" y="${y+4}" font-size="11.5" fill="#14212b" text-anchor="end">${r.country}</text>
+      <line x1="${xY}" y1="${y}" x2="${xO}" y2="${y}" stroke="${col}" stroke-width="2.4" opacity="0.85" />
+      <circle cx="${xO}" cy="${y}" r="4.5" fill="#314e6e" />
+      <circle cx="${xY}" cy="${y}" r="4.5" fill="#b84a39" />
+      <text x="${W-padR+12}" y="${y+4}" font-size="11" font-weight="700" fill="${col}">${gTxt}</text>
+    </g>`;
+  });
+  const legend = `
+    <circle cx="${padL}" cy="16" r="4.5" fill="#b84a39"/><text x="${padL+10}" y="20" font-size="11.5" fill="#14212b">Young adults (18–29)</text>
+    <circle cx="${padL+165}" cy="16" r="4.5" fill="#314e6e"/><text x="${padL+175}" y="20" font-size="11.5" fill="#14212b">Older adults (60+)</text>
+    <text x="${W-padR+12}" y="20" font-size="10.5" fill="#55626d" font-weight="600">GAP</text>
+  `;
+  document.getElementById('atlas-svg-host').innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Youth vs Older life satisfaction across 23 countries">${legend}${ticks}${body}</svg>`;
 }
 
 function fmtPct(v) { return v == null ? 'N/A' : (v * 100).toFixed(1) + '%'; }
@@ -768,7 +1082,7 @@ function renderAtlas() {
   });
   document.getElementById('atlas-body').innerHTML = rows.map(r => {
     const gc = (r.youth_vs_older_gap ?? 0) < 0 ? 'var(--risk)' : 'var(--teal)';
-    return `<tr>
+    return `<tr class="clickable" onclick="openCountryInMirror(${r.country_code})" title="Click to open ${r.country} in The Mirror">
       <td><strong>${r.country}</strong> <span style="color:var(--muted); font-size:11px;">${r.income_group}</span></td>
       <td class="num">${r.n_panel.toLocaleString()}</td>
       <td class="num">${fmtPct(r.onset_rate)}</td>
@@ -831,7 +1145,7 @@ function showTab(name, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
 }
 
 async function init() {
@@ -842,9 +1156,10 @@ async function init() {
   ATLAS_DATA = atlas.countries || [];
   const sel = document.getElementById('country-select');
   sel.innerHTML = ATLAS_DATA.map(r => `<option value="${r.country_code}" ${r.country_code===22?'selected':''}>${r.country} (n=${r.n_panel.toLocaleString()})</option>`).join('');
+  renderAtlasSVG();
   renderAtlas();
   renderEvidence(meta);
-  loadCountryPreset(22);
+  applyStory('us_youth');
 }
 init();
 </script>

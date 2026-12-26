@@ -189,12 +189,13 @@ Start the FastAPI microservice locally:
 uvicorn predict:app --host 0.0.0.0 --port 9696
 ```
 
-Open **`http://localhost:9696/`** for the stateless 3-tab editorial web console:
-- **The Mirror:** load any of the 23 real country medians, adjust Year-1 factors, inspect the calibrated 12-month trajectory, split-conformal certainty tier, exact TreeSHAP drivers, and simulate counterfactual lever shifts.
-- **Global Atlas:** sortable 23-country table combining weighted Year 1 → Year 2 rates, the youth-vs-older satisfaction gap, and unseen-country LOCO metrics.
+Open **`http://localhost:9696/`** for the stateless 4-tab editorial web console:
+- **Overview:** plain-language mission, three headline discoveries, honest comparison against existing tools, and real-world use cases.
+- **The Mirror:** load story presets or any of the 23 real country medians, adjust Year-1 factors, read the calibrated 12-month trajectory in plain English, inspect TreeSHAP drivers, and run “What if…” stress-tests.
+- **Global Atlas:** clickable inline SVG dumbbell chart of the youth-vs-older satisfaction gap + sortable 23-country table with unseen-country LOCO metrics.
 - **Evidence & Model Card:** live audited metrics from `model/metadata.json`, ablations, limitations, and crisis resources.
 
-![ANAMNESIS Editorial Web Console — Evidence and Model Card](docs/figures/ui_evidence_console.png)
+![ANAMNESIS Editorial Web Console — Story Overview](docs/figures/ui_evidence_console.png)
 
 ### Example API Calls
 
@@ -330,7 +331,7 @@ anamnesis/
 | **5. Reproducibility** | `1 / 1` | Committed `7.94 MB` CC BY 4.0 panel + `src/download_data.py` (SHA-256 verified) + `seed=42` + executed `notebook.ipynb` |
 | **6. Model deployment** | `1 / 1` | `predict.py` FastAPI service + 3-tab editorial UI + TreeSHAP + counterfactuals + `test_service.py` |
 | **7. Dependency & env management** | `2 / 2` | `requirements.txt` + `pyproject.toml` + Section 6 `venv` instructions |
-| **8. Containerization** | `2 / 2` | `Dockerfile` (`python:3.11-slim`, non-root, `HEALTHCHECK`) + Section 8 build/run docs |
+| **8. Containerization** | `2 / 2` | `Dockerfile` (`python:3.11-slim`, `xgboost-cpu==3.2.0`, non-root `anamnesis`, `HEALTHCHECK`): verified in CI `docker-smoke` (**`759 MB`**, **`129.1 MiB RAM`**) |
 | **9. Cloud deployment** | `2 / 2` | `render.yaml` Blueprint + [deploy/cloudrun.md](deploy/cloudrun.md) + live verification client |
 
 ---
