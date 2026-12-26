@@ -836,12 +836,16 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
     <div class="metrics-grid" id="evidence-kpis" style="margin-top:20px;"></div>
     <div class="card" style="margin-bottom:20px;">
       <h2>Cohort Screening Impact Calculator (for Universities, Employers &amp; Public Health)</h2>
-      <p class="desc">Scaled directly from our untouched held-out test set confusion matrix (Onset, <code>τ*</code>, <code>C_FN=5</code>, <code>C_FP=1</code>). Slide your cohort size to see realistic early detections <strong>and</strong> false alarms honestly.</p>
+      <p class="desc">Estimated from real 12-month follow-ups of 19,951 adults. Slide your group size to see how many emerging distress cases are caught early &mdash; <strong>and</strong> how many false alarms your team should plan for.</p>
       <div class="field" style="max-width:420px; margin-bottom:14px;">
-        <label>Cohort size (non-distressed adults) <span class="val" id="v_cohort_size">10,000</span></label>
+        <label>Group size (adults not currently distressed) <span class="val" id="v_cohort_size">10,000</span></label>
         <input type="range" id="cohort_size" min="1000" max="100000" step="1000" value="10000" oninput="renderROICalc()" />
       </div>
-      <div class="metrics-grid" id="roi-kpis" style="margin-bottom:0;"></div>
+      <div class="metrics-grid" id="roi-kpis" style="margin-bottom:8px;"></div>
+      <details style="font-size:12px; color:var(--muted); margin-top:6px;">
+        <summary style="cursor:pointer;">Technical details for ML reviewers</summary>
+        <p style="margin-top:6px; line-height:1.5;">Scaled proportionally from the untouched held-out test set confusion matrix for the <strong>Onset</strong> cohort (<code>N = 19,951</code>, <code>TP = 1,953</code>, <code>FP = 5,090</code>, <code>FN = 603</code>, <code>TN = 12,305</code>) at optimal threshold <code>&tau;* = 0.135</code>, assuming a missed distress case costs 5&times; more than a gentle check-in (<code>C_FN = 5</code>, <code>C_FP = 1</code>). Because annual onset is ~12.8%, roughly 72% of alerts are false alarms &mdash; outputs fit low-cost supportive outreach only, never punitive or clinical decisions.</p>
+      </details>
     </div>
     <div class="grid-2">
       <div class="card">
