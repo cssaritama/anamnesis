@@ -184,14 +184,20 @@ def optimize_cost_threshold(
 def tree_shap_contributions(model: Any, X: pd.DataFrame, feature_names: list[str]) -> tuple[np.ndarray, float]:
     """Compute exact native TreeSHAP contributions (log-odds) for LightGBM or XGBoost."""
     model_type = type(model).__name__
-    X_arr = X[feature_names].to_numpy(dtype=np.float32)
+    X_in = X[feature_names].copy()
+    has_cat = any(isinstance(X_in[c].dtype, pd.CategoricalDtype) for c in feature_names)
     if "LGBM" in model_type:
-        contribs = model.booster_.predict(X_arr, pred_contrib=True)
+        data = X_in if has_cat else X_in.to_numpy(dtype=np.float32)
+        contribs = model.booster_.predict(data, pred_contrib=True)
         return contribs[:, :-1], float(contribs[0, -1])
     if "XGB" in model_type:
         import xgboost as xgb
 
-        dmat = xgb.DMatrix(X_arr, feature_names=feature_names)
+        dmat = xgb.DMatrix(
+            X_in if has_cat else X_in.to_numpy(dtype=np.float32),
+            feature_names=feature_names,
+            enable_categorical=has_cat,
+        )
         contribs = model.get_booster().predict(dmat, pred_contribs=True)
         return contribs[:, :-1], float(contribs[0, -1])
     raise TypeError(f"Native TreeSHAP unsupported for model type {model_type}")

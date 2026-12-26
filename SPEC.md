@@ -71,10 +71,10 @@ Two longitudinal transition cohorts (complete `PHQ-4` in both `Y1` and `Y2`, `N 
 | --- | :---: | --- |
 | Problem description | 2 | Executive `README.md` with human/economic context, diagrams, and ethical scope |
 | Extensive EDA | 2 | `notebook.ipynb` + 300 DPI figures (attrition, distributions, age paradox, childhood imprint, transitions, correlations, MI) |
-| Model training & tuning | 3 | 5 families (LogisticRegression, RandomForest, ExtraTrees/HistGB, LightGBM, XGBoost), hyperparameter tuning, CV, LOCO, calibration, conformal abstention |
+| Model training & tuning | 3 | 7 models (LogisticRegression & RandomForest OHE, HistGradientBoosting cat., XGBoost & LightGBM tuned & monotonic), CV, LOCO, calibration, conformal abstention |
 | Export notebook to script | 1 | Standalone `train.py` CLI producing serialized models + `model/metadata.json` |
 | Reproducibility | 1 | `src/download_data.py` (SHA-256 verified) + `data/processed/anamnesis_panel.parquet` (CC BY 4.0) + deterministic seed `42` |
-| Model deployment | 1 | `predict.py` FastAPI service (`/health`, `/predict`, `/predict/batch`, `/atlas`, `/model-card`) + editorial web console |
-| Dependency & env management | 2 | `Pipfile` + `Pipfile.lock` + pinned `requirements.txt` + `venv` & `pipenv` instructions |
-| Containerization | 2 | `Dockerfile` (`python:3.11-slim`, non-root, `HEALTHCHECK`), verified local build & run |
-| Cloud deployment | 2 | `render.yaml` + live public Render URL (€0) + `deploy/cloudrun.md` + verification tests |
+| Model deployment | 1 | `predict.py` FastAPI service (`/health`, `/predict`, `/counterfactual`, `/predict/batch`, `/atlas`, `/model-card`) + 4-tab editorial web console + ROI calculator |
+| Dependency & env management | 2 | `requirements.txt` + `pyproject.toml` + `venv` & editable install instructions |
+| Containerization | 2 | `Dockerfile` (`python:3.11-slim`, `xgboost-cpu==3.2.0`, non-root, `HEALTHCHECK`), CI `docker-smoke` verified (`759 MB`, `129.1 MiB` RAM) |
+| Cloud deployment | 2 | `render.yaml` + live Render URL (`https://anamnesis-observatory.onrender.com/`, €0) + `deploy/cloudrun.md` |

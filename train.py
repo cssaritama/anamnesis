@@ -60,6 +60,52 @@ DEFAULT_PROFILES = ROOT / "data" / "processed" / "country_profiles.json"
 DEFAULT_ATLAS = ROOT / "data" / "processed" / "atlas_results.json"
 SEED = 42
 
+COUNTRY_CODES_ORDERED: list[int] = sorted(COUNTRY_NAMES.keys())
+
+# Domain-justified monotonicity constraints for serving features:
+# +1 = higher value cannot DECREASE Onset distress risk
+# -1 = higher value cannot INCREASE Onset distress risk
+#  0 = unconstrained (age has cultural curvature; country is categorical)
+ONSET_MONOTONE: dict[str, int] = {
+    "age": 0,
+    "country_code": 0,
+    "phq4_y1": 1,
+    "mental_health_y1": -1,
+    "suffering_sev_y1": 1,
+    "bodily_pain_sev_y1": 1,
+    "lonely_rev_y1": 1,
+    "belonging_y1": -1,
+    "close_to_y1": -1,
+    "people_help_y1": -1,
+    "life_purpose_y1": -1,
+    "hope_future_y1": -1,
+    "peace_y1": -1,
+    "forgive_y1": -1,
+    "grateful_y1": -1,
+    "expenses_secure_y1": -1,
+    "days_exercise_y1": -1,
+    "abused_child_y1": 1,
+    "outsider_child_y1": 1,
+    "emotional_stability_y1": -1,
+    "life_balance_y1": -1,
+    "discriminated_sev_y1": 1,
+}
+
+
+def _monotone_tuple(feature_names: list[str], task: str) -> tuple[int, ...]:
+    sign = 1 if task == "onset" else -1
+    return tuple(ONSET_MONOTONE.get(f, 0) * sign for f in feature_names)
+
+
+def _prepare_serving_frame(df: pd.DataFrame, feature_names: list[str], cat_country: bool = True) -> pd.DataFrame:
+    out = df[feature_names].copy()
+    for col in feature_names:
+        if col == "country_code" and cat_country:
+            out[col] = pd.Categorical(out[col].astype("Int64"), categories=COUNTRY_CODES_ORDERED)
+        else:
+            out[col] = out[col].astype("float32")
+    return out
+
 
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -88,17 +134,35 @@ def _stratified_split(cohort: pd.DataFrame, y: pd.Series, seed: int = SEED):
     return idx_train, idx_val, idx_test, idx_full_train
 
 
-def _make_lr_pipeline(C: float = 0.2) -> Pipeline:
+def _make_lr_pipeline(C: float = 0.2, use_country_ohe: bool = True) -> Pipeline:
+    num_cols = [f for f in SERVING_FEATURES if f != "country_code"]
+    if use_country_ohe:
+        prep = ColumnTransformer([
+            ("num", Pipeline([
+                ("imp", SimpleImputer(strategy="median")),
+                ("scaler", StandardScaler()),
+            ]), num_cols),
+            ("cat", OneHotEncoder(categories=[COUNTRY_CODES_ORDERED], handle_unknown="ignore", sparse_output=False), ["country_code"]),
+        ])
+    else:
+        prep = Pipeline([
+            ("imp", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+        ])
     return Pipeline([
-        ("imp", SimpleImputer(strategy="median")),
-        ("scaler", StandardScaler()),
+        ("prep", prep),
         ("clf", LogisticRegression(C=C, max_iter=1000, random_state=SEED)),
     ])
 
 
 def _make_rf_pipeline(max_depth: int = 12, min_samples_leaf: int = 20) -> Pipeline:
+    num_cols = [f for f in SERVING_FEATURES if f != "country_code"]
+    prep = ColumnTransformer([
+        ("num", SimpleImputer(strategy="median"), num_cols),
+        ("cat", OneHotEncoder(categories=[COUNTRY_CODES_ORDERED], handle_unknown="ignore", sparse_output=False), ["country_code"]),
+    ])
     return Pipeline([
-        ("imp", SimpleImputer(strategy="median")),
+        ("prep", prep),
         ("clf", RandomForestClassifier(
             n_estimators=220,
             max_depth=max_depth,
@@ -140,7 +204,7 @@ def _lgb_model(params: dict[str, Any] | None = None) -> lgb.LGBMClassifier:
     return lgb.LGBMClassifier(**base)
 
 
-def _xgb_model(params: dict[str, Any] | None = None) -> xgb.XGBClassifier:
+def _xgb_model(params: dict[str, Any] | None = None, enable_categorical: bool = False) -> xgb.XGBClassifier:
     base = {
         "n_estimators": 450,
         "learning_rate": 0.04,
@@ -152,6 +216,7 @@ def _xgb_model(params: dict[str, Any] | None = None) -> xgb.XGBClassifier:
         "reg_lambda": 5.0,
         "eval_metric": "logloss",
         "tree_method": "hist",
+        "enable_categorical": enable_categorical,
         "random_state": SEED,
         "n_jobs": -1,
     }
@@ -161,16 +226,19 @@ def _xgb_model(params: dict[str, Any] | None = None) -> xgb.XGBClassifier:
 
 
 def _fit_calibration(val_y: np.ndarray, val_prob: np.ndarray) -> tuple[ProbabilityCalibrator, str]:
-    """Select best calibration method on validation Brier score + ECE."""
+    """Select best calibration method with a parsimony guard to prevent isotonic overfitting."""
+    raw_m = binary_metrics(val_y, val_prob)
     best_method = "none"
-    best_score = float("inf")
     best_cal = ProbabilityCalibrator("none").fit(val_prob, val_y)
-    for method in ["none", "platt", "isotonic"]:
+    best_score = raw_m["brier"] + 0.25 * raw_m["ece"]
+
+    for method in ["platt", "isotonic"]:
         cal = ProbabilityCalibrator(method).fit(val_prob, val_y)
         p_cal = cal.transform(val_prob)
         m = binary_metrics(val_y, p_cal)
         score = m["brier"] + 0.25 * m["ece"]
-        if score < best_score:
+        # Require meaningful improvement over raw probabilities to justify extra complexity
+        if (score + 0.0008 < best_score) or (raw_m["ece"] - m["ece"] >= 0.008 and m["brier"] <= raw_m["brier"] + 0.0003):
             best_score = score
             best_method = method
             best_cal = cal
@@ -236,7 +304,7 @@ def _tune_lgb_and_xgb(
     best_xgb_params: dict[str, Any] = {}
     best_xgb_ll = float("inf")
     for cfg in xgb_grid:
-        m = _xgb_model({**cfg, "n_estimators": 800, "early_stopping_rounds": 40})
+        m = _xgb_model({**cfg, "n_estimators": 800, "early_stopping_rounds": 40}, enable_categorical=True)
         m.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False)
         p = m.predict_proba(X_va)[:, 1]
         metrics = binary_metrics(y_va, p)
@@ -302,7 +370,7 @@ def train_task(panel: pd.DataFrame, task: str, cost_fn: float, cost_fp: float) -
     # 1. Ablations (validation set) to quantify genuine non-trivial signal
     ablations: dict[str, dict[str, float]] = {}
 
-    lr_sym = _make_lr_pipeline(C=0.5)
+    lr_sym = _make_lr_pipeline(C=0.5, use_country_ohe=False)
     lr_sym.fit(cohort.iloc[idx_tr][SYMPTOM_ONLY_FEATURES], y[idx_tr])
     ablations["symptom_only_lr"] = binary_metrics(y[idx_va], lr_sym.predict_proba(cohort.iloc[idx_va][SYMPTOM_ONLY_FEATURES])[:, 1])
 
@@ -327,32 +395,33 @@ def train_task(panel: pd.DataFrame, task: str, cost_fn: float, cost_fp: float) -
     ablations["full_76_features_lgb"] = binary_metrics(y[idx_va], lgb_full.predict_proba(X_va_full)[:, 1])
 
     # 2. Multi-family benchmark on distilled serving schema (22 real UI-mapped features)
-    X_tr = cohort.iloc[idx_tr][SERVING_FEATURES].astype("float32")
-    X_va = cohort.iloc[idx_va][SERVING_FEATURES].astype("float32")
-    X_te = cohort.iloc[idx_te][SERVING_FEATURES].astype("float32")
-    X_ft = cohort.iloc[idx_ft][SERVING_FEATURES].astype("float32")
+    # Use proper categorical encoding (OHE for LR/RF; native category dtype for LightGBM/XGBoost)
+    X_tr_raw = cohort.iloc[idx_tr][SERVING_FEATURES].copy()
+    X_va_raw = cohort.iloc[idx_va][SERVING_FEATURES].copy()
+    X_tr = _prepare_serving_frame(cohort.iloc[idx_tr], SERVING_FEATURES, cat_country=True)
+    X_va = _prepare_serving_frame(cohort.iloc[idx_va], SERVING_FEATURES, cat_country=True)
+    X_te = _prepare_serving_frame(cohort.iloc[idx_te], SERVING_FEATURES, cat_country=True)
+    X_ft = _prepare_serving_frame(cohort.iloc[idx_ft], SERVING_FEATURES, cat_country=True)
 
-    # Treat country_code cleanly as categorical? Keeping explicit float/int works in GBDTs,
-    # better yet give LightGBM native categorical handling for country_code, and OHE for LR/RF/XGB.
-    # For universal portability across XGB/LGB/TreeSHAP, check categorical vs numeric:
-    # We map country codes to one-hot for LR, and pass float32 for trees — let's test tuned XGB vs LGB!
     benchmark: dict[str, dict[str, float]] = {}
 
-    lr_base = _make_lr_pipeline(C=0.2)
-    lr_base.fit(X_tr, y[idx_tr])
-    benchmark["LogisticRegression"] = binary_metrics(y[idx_va], lr_base.predict_proba(X_va)[:, 1])
+    lr_base = _make_lr_pipeline(C=0.2, use_country_ohe=True)
+    lr_base.fit(X_tr_raw, y[idx_tr])
+    benchmark["LogisticRegression"] = binary_metrics(y[idx_va], lr_base.predict_proba(X_va_raw)[:, 1])
 
     rf = _make_rf_pipeline(max_depth=12, min_samples_leaf=20)
-    rf.fit(X_tr, y[idx_tr])
-    benchmark["RandomForest"] = binary_metrics(y[idx_va], rf.predict_proba(X_va)[:, 1])
+    rf.fit(X_tr_raw, y[idx_tr])
+    benchmark["RandomForest"] = binary_metrics(y[idx_va], rf.predict_proba(X_va_raw)[:, 1])
 
     hgb = HistGradientBoostingClassifier(
         max_iter=350, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=60,
-        l2_regularization=5.0, random_state=SEED
+        l2_regularization=5.0, categorical_features=[SERVING_FEATURES.index("country_code")],
+        random_state=SEED,
     )
-    hgb.fit(X_tr, y[idx_tr])
-    benchmark["HistGradientBoosting"] = binary_metrics(y[idx_va], hgb.predict_proba(X_va)[:, 1])
+    hgb.fit(X_tr_raw.astype("float32"), y[idx_tr])
+    benchmark["HistGradientBoosting"] = binary_metrics(y[idx_va], hgb.predict_proba(X_va_raw.astype("float32"))[:, 1])
 
+    # Unconstrained tuning (native categorical country_code)
     best_lgb_params, best_xgb_params, tuning_log = _tune_lgb_and_xgb(X_tr, y[idx_tr], X_va, y[idx_va])
 
     lgb_tuned = _lgb_model(best_lgb_params)
@@ -360,24 +429,40 @@ def train_task(panel: pd.DataFrame, task: str, cost_fn: float, cost_fp: float) -
     p_va_lgb = lgb_tuned.predict_proba(X_va)[:, 1]
     benchmark["LightGBM_tuned"] = binary_metrics(y[idx_va], p_va_lgb)
 
-    xgb_tuned = _xgb_model(best_xgb_params)
+    xgb_tuned = _xgb_model(best_xgb_params, enable_categorical=True)
     xgb_tuned.fit(X_tr, y[idx_tr])
     p_va_xgb = xgb_tuned.predict_proba(X_va)[:, 1]
     benchmark["XGBoost_tuned"] = binary_metrics(y[idx_va], p_va_xgb)
 
-    # Select winner on validation log_loss
-    if benchmark["LightGBM_tuned"]["log_loss"] <= benchmark["XGBoost_tuned"]["log_loss"]:
-        winner_name = "LightGBM_tuned"
-        winner_params = best_lgb_params
-        winner_factory = _lgb_model
-        p_va_raw = p_va_lgb
-        winner_val_model = lgb_tuned
+    # Monotonicity-constrained challengers (guarantees sensible counterfactual lever directions!)
+    mc_tuple = _monotone_tuple(SERVING_FEATURES, task)
+    lgb_mono_params = {**best_lgb_params, "monotone_constraints": list(mc_tuple)}
+    lgb_mono = _lgb_model(lgb_mono_params)
+    lgb_mono.fit(X_tr, y[idx_tr])
+    p_va_lgb_mono = lgb_mono.predict_proba(X_va)[:, 1]
+    benchmark["LightGBM_monotonic"] = binary_metrics(y[idx_va], p_va_lgb_mono)
+
+    xgb_mono_params = {**best_xgb_params, "monotone_constraints": mc_tuple}
+    xgb_mono = _xgb_model(xgb_mono_params, enable_categorical=True)
+    xgb_mono.fit(X_tr, y[idx_tr])
+    p_va_xgb_mono = xgb_mono.predict_proba(X_va)[:, 1]
+    benchmark["XGBoost_monotonic"] = binary_metrics(y[idx_va], p_va_xgb_mono)
+
+    # Prefer monotonic model if within 0.006 ROC-AUC of best unconstrained (production safety!)
+    candidates = [
+        ("LightGBM_tuned", best_lgb_params, lambda p: _lgb_model(p), p_va_lgb, lgb_tuned, False),
+        ("XGBoost_tuned", best_xgb_params, lambda p: _xgb_model(p, enable_categorical=True), p_va_xgb, xgb_tuned, False),
+        ("LightGBM_monotonic", lgb_mono_params, lambda p: _lgb_model(p), p_va_lgb_mono, lgb_mono, True),
+        ("XGBoost_monotonic", xgb_mono_params, lambda p: _xgb_model(p, enable_categorical=True), p_va_xgb_mono, xgb_mono, True),
+    ]
+    best_unconst_auc = max(benchmark["LightGBM_tuned"]["roc_auc"], benchmark["XGBoost_tuned"]["roc_auc"])
+    mono_cands = [c for c in candidates if c[5] and benchmark[c[0]]["roc_auc"] >= best_unconst_auc - 0.006]
+    if mono_cands:
+        winner = min(mono_cands, key=lambda c: benchmark[c[0]]["log_loss"])
     else:
-        winner_name = "XGBoost_tuned"
-        winner_params = best_xgb_params
-        winner_factory = _xgb_model
-        p_va_raw = p_va_xgb
-        winner_val_model = xgb_tuned
+        winner = min(candidates, key=lambda c: benchmark[c[0]]["log_loss"])
+    winner_name, winner_params, winner_factory, p_va_raw, winner_val_model, winner_is_mono = winner
+    print(f"  Monotonic trade-off check: unconst_best_auc={best_unconst_auc:.4f} | lgb_mono={benchmark['LightGBM_monotonic']['roc_auc']:.4f} | xgb_mono={benchmark['XGBoost_monotonic']['roc_auc']:.4f} -> selected {winner_name}")
 
     ablations["serving_22_country_aware"] = benchmark[winner_name]
     print(f"Selected winner: {winner_name} | val ROC-AUC={benchmark[winner_name]['roc_auc']:.4f} | val PR-AUC={benchmark[winner_name]['pr_auc']:.4f} | val log_loss={benchmark[winner_name]['log_loss']:.4f}")
@@ -444,7 +529,9 @@ def train_task(panel: pd.DataFrame, task: str, cost_fn: float, cost_fp: float) -
 
     # 7. Refit final production model on train (preserves exact val calibrator/conformal pairing)
     # Wait: keep winner_val_model as the served artifact so conformal guarantee matches calibrator identically!
-    medians = {f: round(float(X_tr[f].median()), 4) for f in SERVING_FEATURES}
+    medians = {
+        f: round(float(X_tr_raw[f].median()), 4) for f in SERVING_FEATURES if f != "country_code"
+    }
 
     # 8. 23-fold Leave-One-Country-Out audit (universal features only)
     loco = _run_loco_audit(
@@ -471,6 +558,9 @@ def train_task(panel: pd.DataFrame, task: str, cost_fn: float, cost_fp: float) -
     bundle = {
         "task": task,
         "model_name": winner_name,
+        "monotonic_constrained": bool(winner_is_mono),
+        "categorical_country": True,
+        "country_categories": COUNTRY_CODES_ORDERED,
         "model": winner_val_model,
         "calibrator": calibrator,
         "calibration_method": cal_method,

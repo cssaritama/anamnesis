@@ -1,6 +1,6 @@
 # ANAMNESIS — Model Card
 
-**Model Version:** `1.0.0`  
+**Model Version:** `2.0.0`  
 **Date:** December 26, 2026  
 **Owner:** Carlos Saritama  
 **License:** MIT (code) · CC BY 4.0 (underlying Global Flourishing Study data)
@@ -39,11 +39,13 @@
 | --- | --- | --- |
 | **Cohort size** | `99,753` (`12.81%` event rate) | `26,243` (`46.18%` event rate) |
 | **Train / Val / Test** | `59,851 / 19,951 / 19,951` | `15,745 / 5,249 / 5,249` |
-| **Selected architecture** | `LightGBM_tuned` (`0.383 MB`) | `XGBoost_tuned` (`0.178 MB`) |
+| **Selected architecture** | `LightGBM_monotonic` (`0.209 MB`) | `LightGBM_monotonic` (`0.123 MB`) |
+| **Categorical handling** | Native `pd.CategoricalDtype` on `country_code` | Native `pd.CategoricalDtype` on `country_code` |
+| **Monotonicity** | Domain-signed constraints (`age`, `country_code` free) | Inverted domain-signed constraints (`age`, `country_code` free) |
 | **Features** | 22 baseline (`_Y1`) inputs (zero `_Y2` leakage) | 22 baseline (`_Y1`) inputs (zero `_Y2` leakage) |
-| **Calibration method** | Isotonic (fit on val only) | Isotonic (fit on val only) |
+| **Calibration method** | Isotonic (fit on val only, parsimonious gate) | Isotonic (fit on val only, parsimonious gate) |
 | **Conformal target** | Split-conformal `α = 0.10` (`90%` coverage) | Split-conformal `α = 0.10` (`90%` coverage) |
-| **Cost parameters** | `C_FN = 5.0`, `C_FP = 1.0` (`τ* = 0.1550`) | `C_FN = 2.0`, `C_FP = 1.0` (`τ* = 0.3150`) |
+| **Cost parameters** | `C_FN = 5.0`, `C_FP = 1.0` (`τ* = 0.1350`) | `C_FN = 2.0`, `C_FP = 1.0` (`τ* = 0.2900`) |
 
 ---
 
@@ -51,18 +53,23 @@
 
 | Metric | Onset (`N = 19,951`) | Recovery (`N = 5,249`) |
 | --- | :---: | :---: |
-| **5-Fold CV ROC-AUC** | `0.8015 ± 0.0057` | `0.6750 ± 0.0038` |
-| **Test ROC-AUC (calibrated)** | **`0.8034`** | **`0.6695`** |
-| **Test Symptom-only LR baseline** | `0.7148` (`+0.0886` gain) | `0.6502` (`+0.0193` gain) |
-| **Test PR-AUC** | `0.3349` (base `0.1281`) | `0.6018` (base `0.4618`) |
-| **Test Brier Score** | `0.0959` | `0.2259` |
-| **Test ECE (10 bins)** | `0.0052` | `0.0200` |
-| **Conformal empirical coverage** | **`90.53%`** (target `90.0%`) | **`91.58%`** (target `90.0%`) |
-| **Conformal abstention rate** | `8.1%` | **`66.7%`** *(high epistemic humility)* |
-| **Recall / Precision @ `τ*`** | `72.7%` / `28.7%` | `87.5%` / `53.2%` |
-| **Cost / 1,000 (`τ = 0.50 → τ*`)** | `626.2 → 405.7` (`-35.2%`) | `604.3 → 471.1` (`-22.0%`) |
+| **5-Fold CV ROC-AUC** | `0.8034 ± 0.0056` | `0.6766 ± 0.0038` |
+| **Test ROC-AUC (raw → calibrated)** | `0.8042` → **`0.8035`** | `0.6799` → **`0.6789`** |
+| **Test Symptom-only LR baseline** | `0.7148` (`+0.0887` gain) | `0.6502` (`+0.0287` gain) |
+| **Test PR-AUC (raw → calibrated)** | `0.3438` → `0.3344` (base `0.1281`) | `0.6280` → `0.6154` (base `0.4618`) |
+| **Test Brier Score (raw → calibrated)** | `0.0959` → `0.0959` | `0.2230` → `0.2235` |
+| **Test Log-Loss (raw → calibrated)** | `0.3134` → `0.3150` | `0.6352` → `0.6411` |
+| **Test ECE (10 bins, raw → calibrated)** | `0.0057` → **`0.0054`** | `0.0213` → `0.0203` |
+| **Conformal empirical coverage** | **`90.26%`** (target `90.0%`) | **`90.74%`** (target `90.0%`) |
+| **Conformal abstention rate** | `7.6%` | **`64.3%`** *(high epistemic humility)* |
+| **TP / FP / FN / TN @ `τ*`** | `1,953 / 5,090 / 603 / 12,305` | `2,128 / 1,889 / 296 / 936` |
+| **Recall / Precision @ `τ*`** | `76.4%` / `27.7%` | `87.8%` / `53.0%` |
+| **False-alarm share among flagged** | **`72.3%`** (`5,090 / 7,043`) | `47.0%` (`1,889 / 4,017`) |
+| **Cost / 1,000 (`τ = 0.50 → τ*`)** | `638.8 → 406.2` (`-36.4%`) | `595.7 → 472.7` (`-20.7%`) |
 
-*Note on Recovery abstention:* Because human recovery is heavily influenced by unmeasured Year-2 life events (therapy, bereavement, economic shifts), the split-conformal layer properly abstains on `66.7%` of distressed cases rather than issuing overconfident labels.
+*Note on Recovery abstention & calibration:* Because human recovery is heavily influenced by unmeasured Year-2 life events (therapy, bereavement, economic shifts), the split-conformal layer properly abstains on `64.3%` of distressed cases rather than issuing overconfident labels. Isotonic calibration improved validation Brier (`Onset 0.0959 → 0.0953`; `Recovery 0.2228 → 0.2212`) and reduced test ECE slightly on both tasks, while modestly trading off raw PR-AUC and log-loss due to piecewise-constant step ties on held-out data — both raw and calibrated test metrics are reported transparently above.
+
+*Note on false-alarm economics:* Screening at `76.4%` recall on a `12.8%` base-rate Onset event naturally flags `72.3%` false positives among contacted adults at `τ* = 0.1350`. Flagged outputs must only trigger low-cost, supportive outreach (never punitive, exclusionary, or clinical decisions).
 
 ---
 
@@ -79,9 +86,12 @@ Universal (country-free) LightGBM models trained on 22 countries and tested on t
 
 ---
 
-## 6. Key Encoding Caveat
+## 6. Categorical Encoding & Monotonicity Resolution (v2)
 
-In the 22-feature serving pipeline, `country_code` is passed as an integer identifier to tree models (`LightGBM`, `XGBoost`) and standardized for the linear `LogisticRegression` benchmark. The country-free `serving_21_universal_lgb` (`0.7895` val ROC-AUC Onset / `0.6702` Recovery) and `structural_no_symptoms_lgb` (`0.7830` / `0.6665`) ablations confirm strong signal completely independent of `country_code`.
+Version 1 passed `country_code` as an integer identifier to tree and linear models, artificially disadvantaging linear baselines (`0.7679` Onset val AUC) and allowing non-monotonic noise reversals in counterfactual sliders. Version 2 resolves both cleanly:
+- **Proper categorical encoding:** `OneHotEncoder` for `LogisticRegression` (`0.7982` Onset / `0.6786` Recovery val AUC) and `RandomForest` (`0.8002` / `0.6788`), native `categorical_features` for `HistGradientBoosting`, and `pd.CategoricalDtype` for `LightGBM` and `XGBoost`.
+- **Monotonicity constraints:** Domain-justified directions (`+1`/`-1` on psychological risk/protective items, `0` on `age` and `country_code`) guarantee that “What if…” improvements (e.g., lower loneliness, stronger belonging) never move predicted distress risk in the wrong direction — at only `-0.0015` / `-0.0017` val ROC-AUC vs. unconstrained tuned trees.
+- **Country-free check:** `serving_21_universal_lgb` (`0.7895` Onset / `0.6702` Recovery val AUC) and `structural_no_symptoms_lgb` (`0.7830` / `0.6665`) confirm strong signal completely independent of `country_code`.
 
 ---
 

@@ -23,6 +23,8 @@ def test_index_renders_editorial_console() -> None:
     assert resp.status_code == 200
     assert "ANAMNESIS" in resp.text
     assert "findahelpline.com" in resp.text
+    assert "Cohort Screening Impact Calculator" in resp.text
+    assert "cohort_size" in resp.text
 
 
 def test_atlas_contains_23_countries() -> None:
@@ -104,7 +106,18 @@ def test_counterfactual_endpoint() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert "probability_delta_pp" in body
+    assert body["probability_delta_pp"] <= 0.0
     assert "belonging_y1" in body["applied_levers"]
+
+
+def test_counterfactual_spain_less_loneliness_monotonic() -> None:
+    resp = client.post("/counterfactual", json={
+        "baseline": {"age": 26, "country_code": 17, "phq4_y1": 3, "lonely_rev_y1": 7},
+        "lever_deltas": {"lonely_rev_y1": -3},
+    })
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["probability_delta_pp"] <= 0.0
 
 
 def test_batch_and_validation_rejects_bad_input() -> None:

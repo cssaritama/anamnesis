@@ -152,7 +152,16 @@ def _score_one(payload: TrajectoryInput) -> dict[str, Any]:
         f: (float("nan") if raw_dict.get(f) is None else float(raw_dict[f]))
         for f in features
     }
-    X = pd.DataFrame([row], columns=features).astype("float32")
+    X = pd.DataFrame([row], columns=features)
+    if bundle.get("categorical_country"):
+        cats = bundle.get("country_categories", list(range(1, 26)))
+        for col in features:
+            if col == "country_code":
+                X[col] = pd.Categorical([int(row[col])], categories=cats)
+            else:
+                X[col] = X[col].astype("float32")
+    else:
+        X = X.astype("float32")
     raw_prob = float(bundle["model"].predict_proba(X)[0, 1])
     cal_prob = float(bundle["calibrator"].transform(np.array([raw_prob]))[0])
     conf = bundle["conformal"].predict_set_label(cal_prob)
@@ -825,6 +834,15 @@ EDITORIAL_HTML = r"""<!DOCTYPE html>
   <!-- TAB 3: EVIDENCE & MODEL CARD -->
   <section id="tab-evidence" class="panel">
     <div class="metrics-grid" id="evidence-kpis" style="margin-top:20px;"></div>
+    <div class="card" style="margin-bottom:20px;">
+      <h2>Cohort Screening Impact Calculator (for Universities, Employers &amp; Public Health)</h2>
+      <p class="desc">Scaled directly from our untouched held-out test set confusion matrix (Onset, <code>τ*</code>, <code>C_FN=5</code>, <code>C_FP=1</code>). Slide your cohort size to see realistic early detections <strong>and</strong> false alarms honestly.</p>
+      <div class="field" style="max-width:420px; margin-bottom:14px;">
+        <label>Cohort size (non-distressed adults) <span class="val" id="v_cohort_size">10,000</span></label>
+        <input type="range" id="cohort_size" min="1000" max="100000" step="1000" value="10000" oninput="renderROICalc()" />
+      </div>
+      <div class="metrics-grid" id="roi-kpis" style="margin-bottom:0;"></div>
+    </div>
     <div class="grid-2">
       <div class="card">
         <h2>Validation Benchmark &amp; Ablation</h2>
@@ -874,6 +892,7 @@ const STORIES = {
 };
 
 let ATLAS_DATA = [];
+let META_DATA = null;
 let SORT_KEY = 'youth_vs_older_gap';
 let SORT_ASC = true;
 let DEBOUNCE = null;
@@ -1099,8 +1118,30 @@ function sortAtlas(key) {
   renderAtlas();
 }
 
+function renderROICalc() {
+  if (!META_DATA || !META_DATA.tasks) return;
+  const n = parseInt(document.getElementById('cohort_size').value || '10000', 10);
+  document.getElementById('v_cohort_size').textContent = n.toLocaleString();
+  const on = META_DATA.tasks.onset;
+  const c = on.test_confusion;
+  const testN = on.split_counts.test;
+  const scale = n / testN;
+  const tp = Math.round(c.tp * scale);
+  const fp = Math.round(c.fp * scale);
+  const fn = Math.round(c.fn * scale);
+  const savePct = ((c.cost_per_1k_default_050 - c.cost_per_1k_optimal) / c.cost_per_1k_default_050 * 100).toFixed(1);
+  document.getElementById('roi-kpis').innerHTML = [
+    ['Early Cases Caught (TP)', tp.toLocaleString()],
+    ['False Alarms to Manage (FP)', fp.toLocaleString()],
+    ['Missed Cases (FN)', fn.toLocaleString()],
+    ['Cost Change vs. Default 0.50', '-' + savePct + '%'],
+  ].map(([l, v]) => `<div class="mini-kpi" style="background:var(--bg);"><div class="lbl">${l}</div><div class="big">${v}</div></div>`).join('');
+}
+
 function renderEvidence(meta) {
   if (!meta || !meta.tasks) return;
+  META_DATA = meta;
+  renderROICalc();
   const on = meta.tasks.onset, rc = meta.tasks.recovery;
   document.getElementById('evidence-kpis').innerHTML = [
     ['Onset Test ROC-AUC', on.test_metrics_calibrated.roc_auc.toFixed(4)],
@@ -1115,12 +1156,14 @@ function renderEvidence(meta) {
 
   document.getElementById('benchmark-tables').innerHTML =
     tbl('Model families (22-feature serving schema)', [
-      ['Logistic Regression', 'LogisticRegression', 'benchmark_val'],
-      ['Random Forest', 'RandomForest', 'benchmark_val'],
-      ['HistGradientBoosting', 'HistGradientBoosting', 'benchmark_val'],
+      ['Logistic Regression (OHE)', 'LogisticRegression', 'benchmark_val'],
+      ['Random Forest (OHE)', 'RandomForest', 'benchmark_val'],
+      ['HistGradientBoosting (cat.)', 'HistGradientBoosting', 'benchmark_val'],
+      ['XGBoost (monotonic)', 'XGBoost_monotonic', 'benchmark_val'],
+      ['LightGBM (monotonic)', 'LightGBM_monotonic', 'benchmark_val'],
       ['XGBoost (tuned)', 'XGBoost_tuned', 'benchmark_val'],
       ['LightGBM (tuned)', 'LightGBM_tuned', 'benchmark_val'],
-    ]) +
+    ].filter(([, k]) => on.benchmark_val[k])) +
     tbl('Signal ablation', [
       ['Symptom-only LR (4 items)', 'symptom_only_lr', 'ablations_val'],
       ['Structural only (no symptoms)', 'structural_no_symptoms_lgb', 'ablations_val'],

@@ -110,7 +110,7 @@ def render_architecture_diagram() -> None:
         (2, 13.5, "1. DATA SOURCE", "GFS Waves 1 & 2\n207,919 adults\n23 countries · CC BY 4.0\nOSF SHA-256 verified", STEEL),
         (17.5, 13.5, "2. FEATURE WALL", "Strict _Y1 baseline\nZero _Y2 leakage\nCodebook sentinel\ndecoding (pytest gate)", "#2D3E50"),
         (33, 14.5, "3. DUAL COHORTS", "PHQ-4 >= 6 screen\nOnset (Y1 < 6)\nRecovery (Y1 >= 6)\n60/20/20 stratified", "#3B4F5E"),
-        (49.5, 14.5, "4. MODEL & AUDIT", "5 families · Tuning\n5-fold CV + 23-fold\nLeave-One-Country-Out\nNative TreeSHAP", TEAL),
+        (49.5, 14.5, "4. MODEL & AUDIT", "7 models · Monotonic\n5-fold CV + 23-fold\nLeave-One-Country-Out\nNative TreeSHAP", TEAL),
         (66, 14.5, "5. TRUST LAYER", "Isotonic / Platt cal.\nSplit-Conformal (90%)\nABSTAIN when unsure\nCost-optimal τ*", OCHRE),
         (82.5, 15.5, "6. PRODUCTION", "FastAPI :9696 + Docker\nThe Mirror · Atlas\nModel Card · Batch API\nRender €0 · Stateless", RISK),
     ]
@@ -313,12 +313,20 @@ def render_fig2_childhood_and_transitions(panel: pd.DataFrame) -> None:
 
 
 def render_fig3_ablation_and_benchmark(meta: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.7), sharey=False)
 
     # Panel A: Model family benchmark (Validation ROC-AUC)
     ax = axes[0]
-    families = ["LogisticRegression", "RandomForest", "HistGradientBoosting", "XGBoost_tuned", "LightGBM_tuned"]
-    f_labels = ["Logistic Reg.", "Random Forest", "HistGBDT", "XGBoost (tuned)", "LightGBM (tuned)"]
+    families = [
+        "LogisticRegression", "RandomForest", "HistGradientBoosting",
+        "XGBoost_monotonic", "LightGBM_monotonic", "XGBoost_tuned", "LightGBM_tuned",
+    ]
+    f_labels = [
+        "Logistic Reg. (OHE)", "Random Forest (OHE)", "HistGBDT (cat.)",
+        "XGBoost (mono)", "LightGBM (mono)", "XGBoost (tuned)", "LightGBM (tuned)",
+    ]
+    families = [f for f in families if f in meta["tasks"]["onset"]["benchmark_val"]]
+    f_labels = f_labels[:len(families)]
     on_vals = [meta["tasks"]["onset"]["benchmark_val"][f]["roc_auc"] for f in families]
     rc_vals = [meta["tasks"]["recovery"]["benchmark_val"][f]["roc_auc"] for f in families]
     y = np.arange(len(families))
@@ -337,7 +345,8 @@ def render_fig3_ablation_and_benchmark(meta: dict) -> None:
     ax.grid(axis="x", linestyle="--", alpha=0.7)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(fontsize=8.0, frameon=True, facecolor=PANEL_BG, edgecolor=GRID, loc="lower right")
+    ax.legend(fontsize=8.0, frameon=True, facecolor=PANEL_BG, edgecolor=GRID,
+              loc="upper center", bbox_to_anchor=(0.48, -0.19), ncol=2)
 
     # Panel B: Scientific ablation (proves genuine signal beyond symptoms)
     ax = axes[1]
@@ -366,14 +375,15 @@ def render_fig3_ablation_and_benchmark(meta: dict) -> None:
     ax.grid(axis="x", linestyle="--", alpha=0.7)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(fontsize=8.0, frameon=True, facecolor=PANEL_BG, edgecolor=GRID, loc="lower right")
+    ax.legend(fontsize=8.0, frameon=True, facecolor=PANEL_BG, edgecolor=GRID,
+              loc="upper center", bbox_to_anchor=(0.48, -0.19), ncol=2)
 
     fig.suptitle(
         "Model Selection & Non-Triviality Audit: Distilled 22-Feature Model Matches Research Ceiling",
         x=0.03, y=0.975, ha="left", fontsize=13.6, fontweight="bold", color=INK,
     )
     _footer(fig, "Validation split strictly isolated (20% stratified by country x outcome). Zero Wave-2 leakage verified by automated pytest guard.")
-    fig.tight_layout(rect=[0.01, 0.04, 0.99, 0.93])
+    fig.tight_layout(rect=[0.01, 0.09, 0.99, 0.93])
     fig.savefig(FIG_DIR / "fig3_ablation_and_benchmark.png", dpi=300)
     plt.close(fig)
 
