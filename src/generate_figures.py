@@ -205,15 +205,15 @@ def render_fig1_youth_paradox(atlas: dict) -> None:
 
     fig.suptitle(
         "The Fractured U-Curve: Where Young Adults Report Lower Life Satisfaction Than Elders",
-        x=0.03, y=0.975, ha="left", fontsize=14.5, fontweight="bold", color=INK,
+        x=0.03, y=0.978, ha="left", fontsize=14.5, fontweight="bold", color=INK,
     )
     fig.text(
-        0.03, 0.942,
+        0.03, 0.935,
         "In 14 of 23 countries, ages 18–29 score below ages 60+ — led by Hong Kong (-1.51), United States (-1.40), Australia (-1.33), and Sweden (-1.33).",
         fontsize=9.3, color=MUTED,
     )
     _footer(fig)
-    fig.tight_layout(rect=[0.01, 0.04, 0.99, 0.93])
+    fig.tight_layout(rect=[0.01, 0.04, 0.99, 0.915])
     fig.savefig(FIG_DIR / "fig1_youth_paradox_atlas.png", dpi=300)
     plt.close(fig)
 

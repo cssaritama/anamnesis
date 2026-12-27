@@ -15,7 +15,6 @@
 **ANAMNESIS** is an end-to-end, reproducible, stateless machine learning system built on the **Global Flourishing Study (Waves 1 & 2, N = 207,919 adults across 23 countries and territories)** — a landmark longitudinal initiative led by **Harvard University’s Human Flourishing Program, Baylor University, Gallup, and the Center for Open Science (COS)**.
 
 > **Live Deployment (€0 Free Tier):** [https://anamnesis-observatory.onrender.com/](https://anamnesis-observatory.onrender.com/) *(first request after idle sleep may take ~30–50 s while Render wakes the container)*  
-> **Course context:** Machine Learning Zoomcamp 2026 — Capstone 1 (DataTalks.Club).  
 > **Ethical boundary:** Outputs are **population-level observational transition probabilities**, **not** medical diagnoses, clinical prognoses, or causal treatment claims. The deployed interface stores **zero** user data. For confidential support worldwide, visit [findahelpline.com](https://findahelpline.com/).
 
 ---
@@ -205,6 +204,8 @@ Open **`http://localhost:9696/`** for the stateless 4-tab editorial web console:
 
 ![ANAMNESIS Editorial Web Console — Story Overview](docs/figures/ui_evidence_console.png)
 
+![ANAMNESIS Evidence & Cohort Screening Impact Calculator](docs/figures/ui_impact_calculator.png)
+
 ### Example API Calls
 
 ```bash
@@ -331,7 +332,9 @@ anamnesis/
 
 ---
 
-## 11. ML Zoomcamp 2026 — Evaluation Criteria Compliance (16 / 16)
+## 11. Project Origin & Evaluation Checklist (ML Zoomcamp 2026)
+
+*Initially built as a capstone submission for **Machine Learning Zoomcamp 2026 (DataTalks.Club)**; designed as a standalone, open-source longitudinal observatory and reference architecture.*
 
 | Criterion | Points | Evidence |
 | --- | :---: | --- |
